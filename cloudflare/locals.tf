@@ -142,6 +142,15 @@ locals {
         comment  = null
         priority = null
       }
+      "tools-cname" = {
+        type     = "CNAME"
+        name     = "tools"
+        content  = "switchboard.fra.prisma.build"
+        ttl      = 1
+        proxied  = true
+        comment  = null
+        priority = null
+      }
       "mx-zoho-1" = {
         type     = "MX"
         name     = "justanother.engineer"
