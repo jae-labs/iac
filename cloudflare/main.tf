@@ -362,15 +362,14 @@ resource "cloudflare_zone_dns_settings" "dns_settings" {
 
   zone_id             = cloudflare_zone.zones[each.key].id
   flatten_all_cnames  = try(each.value.dns_settings.flatten_all_cnames, null)
-  foundation_dns      = try(each.value.dns_settings.foundation_dns, null)
   multi_provider      = try(each.value.dns_settings.multi_provider, null)
   secondary_overrides = try(each.value.dns_settings.secondary_overrides, null)
   ns_ttl              = try(each.value.dns_settings.ns_ttl, null)
+  nameservers         = try(each.value.dns_settings.nameservers, null)
 
   lifecycle {
     ignore_changes = [
       internal_dns,
-      nameservers,
       soa,
       zone_mode,
     ]
