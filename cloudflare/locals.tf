@@ -10,8 +10,10 @@ locals {
       waf_ruleset_kind      = "zone"
       waf_ruleset_phase     = "http_request_firewall_custom"
       dns_settings = {
-        flatten_all_cnames  = false # CNAME Flattening: flattens all CNAMEs in the zone if true
-        foundation_dns      = false # Foundation DNS: enables premium DNS infrastructure if true
+        flatten_all_cnames = false # CNAME Flattening: flattens all CNAMEs in the zone if true
+        nameservers = {
+          type = "cloudflare.standard" # Use standard nameservers instead of Advanced Nameservers
+        }
         multi_provider      = false # Multi-Provider: enables multi-provider DNS setup if true
         secondary_overrides = false # Secondary Overrides: allows secondary DNS overrides if true
         ns_ttl              = 86400 # NS TTL: Time-To-Live for nameserver records (seconds)
