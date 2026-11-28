@@ -17,7 +17,7 @@ GitHub Actions workflows live in `.github/workflows/`.
 
 ## Execution model
 
-- CI runs on pull requests and relevant pushes
+- CI runs on every pull request, regardless of target branch, and on relevant pushes
 - applies run on `main` only for changed provider roots
 - All provider roots use the standard reusable apply workflow (`.github/workflows/terraform-reusable.yml`)
 - applies are serialized repository-wide across all provider roots using a shared concurrency group
@@ -25,6 +25,9 @@ GitHub Actions workflows live in `.github/workflows/`.
 ## Notes
 
 - action SHAs are ratchet-pinned
+- Dependabot checks every provider root and GitHub Actions weekly. It updates existing `.terraform.lock.hcl` files for provider updates; Terraform module dependencies are not recorded in those lockfiles.
+- CI initializes providers with `-lockfile=readonly` to reject missing or inconsistent lockfile entries instead of silently updating them.
+- Fork and Dependabot pull requests run the same checks without Honeycomb instrumentation; no elevated token or repository secrets are needed.
 - branch protection gates merge before apply
 - apply workflows use `-lock-timeout=5m` on lock-capable Terraform commands to tolerate transient backend lock contention
 - provider-specific runtime details should stay in workflows, not duplicated here
