@@ -27,6 +27,7 @@ GitHub Actions workflows live in `.github/workflows/`.
 - action SHAs are ratchet-pinned
 - Dependabot checks every provider root and GitHub Actions weekly. It updates existing `.terraform.lock.hcl` files for provider updates; Terraform module dependencies are not recorded in those lockfiles.
 - CI initializes providers with `-lockfile=readonly` to reject missing or inconsistent lockfile entries instead of silently updating them.
+- After readonly initialization verifies the provider packages, CI adds Linux checksums to its temporary checkout so `terraform validate` can verify unpacked providers; these checksums are not committed.
 - Fork and Dependabot pull requests run the same checks without Honeycomb instrumentation; no elevated token or repository secrets are needed.
 - branch protection gates merge before apply
 - apply workflows use `-lock-timeout=5m` on lock-capable Terraform commands to tolerate transient backend lock contention

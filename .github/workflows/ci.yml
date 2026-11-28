@@ -101,8 +101,11 @@ jobs:
         with:
           terraform_version: "~> 1.5"
 
-      - name: Terraform Init (Offline)
+      - name: Terraform Init
         run: terraform init -backend=false -lockfile=readonly -lock-timeout=5m
+
+      - name: Add Linux checksum for validation
+        run: terraform providers lock -platform=linux_amd64
 
       - name: Terraform Validate
         run: terraform validate
