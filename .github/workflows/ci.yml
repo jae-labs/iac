@@ -16,19 +16,6 @@ on:
       - ".github/workflows/terraform-reusable.yml"
       - ".github/workflows/ci.yml"
   pull_request:
-    branches: ["main"]
-    paths:
-      - "github/**"
-      - "cloudflare/**"
-      - "doppler/**"
-      - "oci/**"
-      - "tailscale/**"
-      - "sentry/**"
-      - "honeycomb/**"
-      - ".github/workflows/sentry-provider.yml"
-      - ".github/workflows/honeycomb-provider.yml"
-      - ".github/workflows/terraform-reusable.yml"
-      - ".github/workflows/ci.yml"
 
 permissions:
   contents: read
@@ -40,6 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Honeycomb Buildevents
+        if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]' && github.actor != 'dependabot[bot]')
         uses: honeycombio/gha-buildevents@1dad608d8534ec0fdf57e7503ceb8256b5ddc531 # ratchet:honeycombio/gha-buildevents@v4.0.0
         with:
           apikey: ${{ secrets.HONEYCOMB_API_KEY }}
@@ -62,6 +50,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Honeycomb Buildevents
+        if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]' && github.actor != 'dependabot[bot]')
         uses: honeycombio/gha-buildevents@1dad608d8534ec0fdf57e7503ceb8256b5ddc531 # ratchet:honeycombio/gha-buildevents@v4.0.0
         with:
           apikey: ${{ secrets.HONEYCOMB_API_KEY }}
@@ -97,6 +86,7 @@ jobs:
         working-directory: ${{ matrix.module }}
     steps:
       - name: Honeycomb Buildevents
+        if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]' && github.actor != 'dependabot[bot]')
         uses: honeycombio/gha-buildevents@1dad608d8534ec0fdf57e7503ceb8256b5ddc531 # ratchet:honeycombio/gha-buildevents@v4.0.0
         with:
           apikey: ${{ secrets.HONEYCOMB_API_KEY }}
@@ -111,8 +101,11 @@ jobs:
         with:
           terraform_version: "~> 1.5"
 
-      - name: Terraform Init (Offline)
-        run: terraform init -backend=false -lock-timeout=5m
+      - name: Terraform Init
+        run: terraform init -backend=false -lockfile=readonly -lock-timeout=5m
+
+      - name: Add Linux checksum for validation
+        run: terraform providers lock -platform=linux_amd64
 
       - name: Terraform Validate
         run: terraform validate

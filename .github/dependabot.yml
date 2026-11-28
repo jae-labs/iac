@@ -63,3 +63,12 @@ updates:
       - "terraform"
     assignees:
       - "luiz1361"
+  - package-ecosystem: "terraform"
+    directory: "/honeycomb"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "terraform"
+    assignees:
+      - "luiz1361"
