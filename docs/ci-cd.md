@@ -1,0 +1,34 @@
+# Repository CI/CD
+
+GitHub Actions workflows live in `.github/workflows/`.
+
+## Workflows
+
+| Workflow | Scope | Purpose |
+|---|---|---|
+| `ci.yml` | all provider roots | format, lint, validate |
+| `github-provider.yml` | `github/**` | apply GitHub root |
+| `cloudflare-provider.yml` | `cloudflare/**` | apply Cloudflare root |
+| `doppler-provider.yml` | `doppler/**` | apply Doppler root |
+| `oci-provider.yml` | `oci/**` | apply OCI root |
+| `sentry-provider.yml` | `sentry/**` | apply Sentry root |
+| `tailscale-provider.yml` | `tailscale/**` | apply Tailscale root |
+| `honeycomb-provider.yml` | `honeycomb/**` | apply Honeycomb root |
+
+## Execution model
+
+- CI runs on every pull request, regardless of target branch, and on relevant pushes
+- applies run on `main` only for changed provider roots
+- All provider roots use the standard reusable apply workflow (`.github/workflows/terraform-reusable.yml`)
+- applies are serialized repository-wide across all provider roots using a shared concurrency group
+
+## Notes
+
+- action SHAs are ratchet-pinned
+- Dependabot checks every provider root and GitHub Actions weekly. It updates existing `.terraform.lock.hcl` files for provider updates; Terraform module dependencies are not recorded in those lockfiles.
+- CI initializes providers with `-lockfile=readonly` to reject missing or inconsistent lockfile entries instead of silently updating them.
+- After readonly initialization verifies the provider packages, CI adds Linux checksums to its temporary checkout so `terraform validate` can verify unpacked providers; these checksums are not committed.
+- Fork and Dependabot pull requests run the same checks without Honeycomb instrumentation; no elevated token or repository secrets are needed.
+- branch protection gates merge before apply
+- apply workflows use `-lock-timeout=5m` on lock-capable Terraform commands to tolerate transient backend lock contention
+- provider-specific runtime details should stay in workflows, not duplicated here
