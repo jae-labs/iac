@@ -1,4 +1,5 @@
 name: "Cloudflare Provider"
+# Apply is path-filtered to cloudflare/**; edits to this file alone do not trigger an apply.
 
 permissions:
   contents: read

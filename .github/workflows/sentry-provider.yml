@@ -1,4 +1,5 @@
 name: "Sentry Provider"
+# Apply is path-filtered to sentry/**; edits to this file alone do not trigger an apply.
 
 permissions:
   contents: read
