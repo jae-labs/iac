@@ -12,7 +12,7 @@ This repo is organized by provider/domain. Each top-level provider folder is an 
 | `oci/` | OCI infrastructure |
 | `sentry/` | Sentry organization configuration |
 | `tailscale/` | Tailscale tailnet-wide preferences and Access Control Lists |
-| `honeycomb/` | Honeycomb datasets configuration |
+| `honeycomb/` | Honeycomb datasets, derived columns, queries, and boards |
 
 ## Root model
 

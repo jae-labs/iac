@@ -6,7 +6,7 @@ resource "honeycombio_dataset" "datasets" {
   delete_protected = each.value.delete_protected
 }
 
-# 1. Derived Column for Build Status (used in visualizations)
+# Derived Column for Build Status (used in visualizations)
 resource "honeycombio_derived_column" "build_status_integer" {
   alias       = "derived_column.status_integer"
   expression  = "IF(OR(EQUALS($status, \"failure\"), EQUALS($status, \"failed\")), 1, 0)"
@@ -17,7 +17,8 @@ resource "honeycombio_derived_column" "build_status_integer" {
   depends_on = [honeycombio_dataset.datasets]
 }
 
-# 2. Query & Annotation: Slow Builds (> 2 minutes)
+# Legacy queries & annotations: no longer on the board.
+# Query & Annotation: Slow Builds (> 2 minutes)
 data "honeycombio_query_specification" "build_times_over_ideal" {
   calculation {
     op     = "HEATMAP"
@@ -58,7 +59,7 @@ resource "honeycombio_query_annotation" "build_times_over_ideal_annotation" {
   description = "Explore builds that are taking longer than 2 minutes"
 }
 
-# 3. Query & Annotation: Build Failures Breakdown
+# Query & Annotation: Build Failures Breakdown
 data "honeycombio_query_specification" "success_failure_breakdown" {
   calculation {
     op     = "HEATMAP"
@@ -93,26 +94,4 @@ resource "honeycombio_query_annotation" "success_failure_breakdown_annotation" {
   query_id    = honeycombio_query.success_failure_breakdown.id
   name        = "Which builds are failing?"
   description = "Explore patterns in build failures"
-}
-
-# 4. Flexible Board for Buildevents
-resource "honeycombio_flexible_board" "buildevents_board" {
-  name        = "Explore Buildevents"
-  description = "Board created to explore CI/CD build telemetry and performance patterns"
-
-  panel {
-    type = "query"
-    query_panel {
-      query_id            = honeycombio_query.success_failure_breakdown.id
-      query_annotation_id = honeycombio_query_annotation.success_failure_breakdown_annotation.id
-    }
-  }
-
-  panel {
-    type = "query"
-    query_panel {
-      query_id            = honeycombio_query.build_times_over_ideal.id
-      query_annotation_id = honeycombio_query_annotation.build_times_over_ideal_annotation.id
-    }
-  }
 }
