@@ -468,29 +468,103 @@ resource "honeycombio_flexible_board" "buildevents_board" {
 # Safe to delete once applied.
 # -----------------------------------------------------------------------------
 
-locals {
-  board_import_ids = {
-    job_runs                    = { query = "tTF5SFrMKP3", annotation = "4MKnsbgvML2" }
-    job_success_rate            = { query = "o7FNgSyQQc8", annotation = "EjLt1b2MmqM" }
-    failed_jobs_on_main         = { query = "n6w9VJHKznd", annotation = "c43hGekc5p8" }
-    ci_minutes                  = { query = "oXp5yjVJ3v4", annotation = "i8kLcNBFpDP" }
-    job_success_rate_over_time  = { query = "DUxf9h2DsWy", annotation = "eYqs3PQsPQs" }
-    job_runs_by_repository      = { query = "ecVmzFxncvS", annotation = "mRqQpoZ8WFg" }
-    failed_and_cancelled_jobs   = { query = "fN9MZTPMVp3", annotation = "82KMsbJXSCB" }
-    pipeline_scorecard          = { query = "yizSSWL9ueS", annotation = "jUEFyHmim6i" }
-    p95_duration_by_workflow    = { query = "Aj514yF6PiN", annotation = "dE89gfvoFrg" }
-    ci_minutes_by_repository_os = { query = "pninQ7upUJ9", annotation = "kaiV1pZbdiz" }
-  }
+# Static blocks: CI runs Terraform 1.5, which lacks for_each on import.
+import {
+  to = honeycombio_query.board["job_runs"]
+  id = "gha-builds/tTF5SFrMKP3"
 }
 
 import {
-  for_each = local.board_import_ids
-  to       = honeycombio_query.board[each.key]
-  id       = "gha-builds/${each.value.query}"
+  to = honeycombio_query_annotation.board["job_runs"]
+  id = "gha-builds/4MKnsbgvML2"
 }
 
 import {
-  for_each = local.board_import_ids
-  to       = honeycombio_query_annotation.board[each.key]
-  id       = "gha-builds/${each.value.annotation}"
+  to = honeycombio_query.board["job_success_rate"]
+  id = "gha-builds/o7FNgSyQQc8"
+}
+
+import {
+  to = honeycombio_query_annotation.board["job_success_rate"]
+  id = "gha-builds/EjLt1b2MmqM"
+}
+
+import {
+  to = honeycombio_query.board["failed_jobs_on_main"]
+  id = "gha-builds/n6w9VJHKznd"
+}
+
+import {
+  to = honeycombio_query_annotation.board["failed_jobs_on_main"]
+  id = "gha-builds/c43hGekc5p8"
+}
+
+import {
+  to = honeycombio_query.board["ci_minutes"]
+  id = "gha-builds/oXp5yjVJ3v4"
+}
+
+import {
+  to = honeycombio_query_annotation.board["ci_minutes"]
+  id = "gha-builds/i8kLcNBFpDP"
+}
+
+import {
+  to = honeycombio_query.board["job_success_rate_over_time"]
+  id = "gha-builds/DUxf9h2DsWy"
+}
+
+import {
+  to = honeycombio_query_annotation.board["job_success_rate_over_time"]
+  id = "gha-builds/eYqs3PQsPQs"
+}
+
+import {
+  to = honeycombio_query.board["job_runs_by_repository"]
+  id = "gha-builds/ecVmzFxncvS"
+}
+
+import {
+  to = honeycombio_query_annotation.board["job_runs_by_repository"]
+  id = "gha-builds/mRqQpoZ8WFg"
+}
+
+import {
+  to = honeycombio_query.board["failed_and_cancelled_jobs"]
+  id = "gha-builds/fN9MZTPMVp3"
+}
+
+import {
+  to = honeycombio_query_annotation.board["failed_and_cancelled_jobs"]
+  id = "gha-builds/82KMsbJXSCB"
+}
+
+import {
+  to = honeycombio_query.board["pipeline_scorecard"]
+  id = "gha-builds/yizSSWL9ueS"
+}
+
+import {
+  to = honeycombio_query_annotation.board["pipeline_scorecard"]
+  id = "gha-builds/jUEFyHmim6i"
+}
+
+import {
+  to = honeycombio_query.board["p95_duration_by_workflow"]
+  id = "gha-builds/Aj514yF6PiN"
+}
+
+import {
+  to = honeycombio_query_annotation.board["p95_duration_by_workflow"]
+  id = "gha-builds/dE89gfvoFrg"
+}
+
+import {
+  to = honeycombio_query.board["ci_minutes_by_repository_os"]
+  id = "gha-builds/pninQ7upUJ9"
+}
+
+import {
+  to = honeycombio_query_annotation.board["ci_minutes_by_repository_os"]
+  id = "gha-builds/kaiV1pZbdiz"
 }
