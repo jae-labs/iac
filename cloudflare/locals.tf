@@ -4,8 +4,8 @@ locals {
   zones = {
     "justanother.engineer" = {
       type                  = "full"
-      dnssec                = "disabled" # DNSSEC: status of DNSSEC for the zone (disabled or active)
-      universal_ssl_enabled = true       # Universal SSL: enables Cloudflare's free Universal SSL certificates
+      dnssec                = "active" # DNSSEC: status of DNSSEC for the zone (disabled or active)
+      universal_ssl_enabled = true     # Universal SSL: enables Cloudflare's free Universal SSL certificates
       waf_ruleset_name      = "Zone-level custom rules"
       waf_ruleset_kind      = "zone"
       waf_ruleset_phase     = "http_request_firewall_custom"
@@ -39,7 +39,7 @@ locals {
         "ip_geolocation"           = "on"              # IP Geolocation: includes country code of visitor IP in CF-IPCountry header
         "ipv6"                     = "on"              # IPv6 Compatibility: enables IPv6 support on the zone
         "max_upload"               = 100               # Maximum Upload Size: limit on file upload size in MB
-        "min_tls_version"          = "1.0"             # Minimum TLS Version: minimum TLS protocol version allowed for HTTPS requests
+        "min_tls_version"          = "1.2"             # Minimum TLS Version: minimum TLS protocol version allowed for HTTPS requests
         "opportunistic_encryption" = "on"              # Opportunistic Encryption: lets browsers resolve HTTP resources securely via HTTP/2 Alt-Svc
         "opportunistic_onion"      = "on"              # Opportunistic Onion: routes traffic to Onion services for Tor browser users
         "pq_keyex"                 = "on"              # Post-Quantum Cryptography: enables post-quantum key exchange in TLS handshakes
