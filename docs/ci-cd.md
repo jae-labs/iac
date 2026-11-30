@@ -32,6 +32,6 @@ GitHub Actions workflows live in `.github/workflows/`.
 - After readonly initialization verifies the provider packages, CI adds Linux checksums to its temporary checkout so `terraform validate` can verify unpacked providers; these checksums are not committed.
 - Fork and Dependabot pull requests run the same checks without Honeycomb instrumentation; no elevated token or repository secrets are needed.
 - Honeycomb instrumentation is skipped when its API key is unavailable and cannot block CI or applies if it fails.
-- branch protection gates merge before apply
+- Terraform repository main requires pull requests, resolved conversations, and passing CI checks, including for administrators; zero approvals are required for the single-maintainer workflow
 - apply workflows use `-lock-timeout=5m` on lock-capable Terraform commands to tolerate transient backend lock contention
 - provider-specific runtime details should stay in workflows, not duplicated here

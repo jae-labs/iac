@@ -371,9 +371,18 @@ resource "github_branch_protection" "repos" {
   repository_id = github_repository.repos[each.key].node_id
   pattern       = try(each.value.default_branch, "main")
 
+  enforce_admins                  = try(each.value.branch_protection.enforce_admins, false)
   required_linear_history         = try(each.value.branch_protection.require_linear_history, false)
   require_conversation_resolution = try(each.value.branch_protection.require_conversation_resolution, false)
   force_push_bypassers            = try(each.value.branch_protection.force_push_bypassers, [])
+
+  dynamic "required_status_checks" {
+    for_each = length(try(each.value.branch_protection.required_status_checks, [])) > 0 ? [1] : []
+    content {
+      strict   = true
+      contexts = each.value.branch_protection.required_status_checks
+    }
+  }
 
   required_pull_request_reviews {
     required_approving_review_count = try(each.value.branch_protection.required_reviews, 1)

@@ -87,13 +87,29 @@ locals {
       web_commit_signoff_required = false
     },
     "terraform" = {
-      allow_auto_merge            = false
-      allow_merge_commit          = true
-      allow_rebase_merge          = true
-      allow_squash_merge          = true
-      allow_update_branch         = false
-      archived                    = false
-      branch_protection           = null
+      allow_auto_merge    = false
+      allow_merge_commit  = true
+      allow_rebase_merge  = true
+      allow_squash_merge  = true
+      allow_update_branch = false
+      archived            = false
+      branch_protection = {
+        enforce_admins                  = true
+        required_reviews                = 0
+        require_conversation_resolution = true
+        required_status_checks = [
+          "GitHub Actions Lint",
+          "Terraform Format Check",
+          "Terraform Lint",
+          "Terraform Validate (github)",
+          "Terraform Validate (cloudflare)",
+          "Terraform Validate (doppler)",
+          "Terraform Validate (honeycomb)",
+          "Terraform Validate (oci)",
+          "Terraform Validate (sentry)",
+          "Terraform Validate (tailscale)",
+        ]
+      }
       default_branch              = "main"
       delete_branch_on_merge      = false
       dependabot_security_updates = true
