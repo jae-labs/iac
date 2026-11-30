@@ -310,7 +310,7 @@ locals {
       squash_merge_commit_message = "COMMIT_MESSAGES"
       squash_merge_commit_title   = "COMMIT_OR_PR_TITLE"
       team_access                 = { "Maintainers" = "admin" }
-      topics                      = []
+      topics                      = ["astro", "blog", "cloudflare-pages", "personal-website", "portfolio", "typescript"]
       visibility                  = "public"
       vulnerability_alerts        = true
       web_commit_signoff_required = false
