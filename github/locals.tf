@@ -261,7 +261,9 @@ locals {
         required_status_checks = [
           "Lint",
           "Test",
-          "Build",
+          "Build (ubuntu-latest, amd64)",
+          "Build (macos-latest, amd64)",
+          "Build (macos-latest, arm64)",
           "Security Scan",
         ]
       }
