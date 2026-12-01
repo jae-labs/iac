@@ -45,13 +45,18 @@ locals {
 
   repos = {
     ".github" = {
-      allow_auto_merge            = false
-      allow_merge_commit          = true
-      allow_rebase_merge          = true
-      allow_squash_merge          = true
-      allow_update_branch         = false
-      archived                    = false
-      branch_protection           = null
+      allow_auto_merge    = false
+      allow_merge_commit  = true
+      allow_rebase_merge  = true
+      allow_squash_merge  = true
+      allow_update_branch = false
+      archived            = false
+      branch_protection = {
+        enforce_admins                  = true
+        required_reviews                = 0
+        require_conversation_resolution = true
+        required_status_checks          = []
+      }
       default_branch              = "main"
       delete_branch_on_merge      = false
       dependabot_security_updates = true
@@ -145,13 +150,22 @@ locals {
       web_commit_signoff_required = false
     },
     "jobpulse" = {
-      allow_auto_merge            = false
-      allow_merge_commit          = true
-      allow_rebase_merge          = true
-      allow_squash_merge          = true
-      allow_update_branch         = false
-      archived                    = false
-      branch_protection           = null
+      allow_auto_merge    = false
+      allow_merge_commit  = true
+      allow_rebase_merge  = true
+      allow_squash_merge  = true
+      allow_update_branch = false
+      archived            = false
+      branch_protection = {
+        enforce_admins                  = true
+        required_reviews                = 0
+        require_conversation_resolution = true
+        required_status_checks = [
+          "Code Quality & Build Check",
+          "Tenant Isolation Guardrails",
+          "Scraper Quality & Tests",
+        ]
+      }
       default_branch              = "main"
       delete_branch_on_merge      = false
       dependabot_security_updates = true
@@ -187,13 +201,18 @@ locals {
       web_commit_signoff_required = false
     },
     "dotfiles" = {
-      allow_auto_merge            = false
-      allow_merge_commit          = true
-      allow_rebase_merge          = true
-      allow_squash_merge          = true
-      allow_update_branch         = false
-      archived                    = false
-      branch_protection           = null
+      allow_auto_merge    = false
+      allow_merge_commit  = true
+      allow_rebase_merge  = true
+      allow_squash_merge  = true
+      allow_update_branch = false
+      archived            = false
+      branch_protection = {
+        enforce_admins                  = true
+        required_reviews                = 0
+        require_conversation_resolution = true
+        required_status_checks          = []
+      }
       default_branch              = "main"
       delete_branch_on_merge      = false
       dependabot_security_updates = true
@@ -229,13 +248,23 @@ locals {
       web_commit_signoff_required = false
     },
     "flashcards" = {
-      allow_auto_merge            = true
-      allow_merge_commit          = true
-      allow_rebase_merge          = true
-      allow_squash_merge          = true
-      allow_update_branch         = true
-      archived                    = false
-      branch_protection           = null
+      allow_auto_merge    = true
+      allow_merge_commit  = true
+      allow_rebase_merge  = true
+      allow_squash_merge  = true
+      allow_update_branch = true
+      archived            = false
+      branch_protection = {
+        enforce_admins                  = true
+        required_reviews                = 0
+        require_conversation_resolution = true
+        required_status_checks = [
+          "Lint",
+          "Test",
+          "Build",
+          "Security Scan",
+        ]
+      }
       default_branch              = "main"
       delete_branch_on_merge      = true
       dependabot_security_updates = true
@@ -271,13 +300,20 @@ locals {
       web_commit_signoff_required = false
     },
     "pages" = {
-      allow_auto_merge            = false
-      allow_merge_commit          = true
-      allow_rebase_merge          = true
-      allow_squash_merge          = true
-      allow_update_branch         = false
-      archived                    = false
-      branch_protection           = null
+      allow_auto_merge    = false
+      allow_merge_commit  = true
+      allow_rebase_merge  = true
+      allow_squash_merge  = true
+      allow_update_branch = false
+      archived            = false
+      branch_protection = {
+        enforce_admins                  = true
+        required_reviews                = 0
+        require_conversation_resolution = true
+        required_status_checks = [
+          "Code Quality & Build Check",
+        ]
+      }
       default_branch              = "main"
       delete_branch_on_merge      = false
       dependabot_security_updates = true
@@ -316,13 +352,18 @@ locals {
       web_commit_signoff_required = false
     },
     "sandbox" = {
-      allow_auto_merge            = false
-      allow_merge_commit          = true
-      allow_rebase_merge          = true
-      allow_squash_merge          = true
-      allow_update_branch         = false
-      archived                    = false
-      branch_protection           = null
+      allow_auto_merge    = false
+      allow_merge_commit  = true
+      allow_rebase_merge  = true
+      allow_squash_merge  = true
+      allow_update_branch = false
+      archived            = false
+      branch_protection = {
+        enforce_admins                  = true
+        required_reviews                = 0
+        require_conversation_resolution = true
+        required_status_checks          = []
+      }
       default_branch              = "main"
       delete_branch_on_merge      = false
       dependabot_security_updates = true
@@ -364,7 +405,7 @@ locals {
       allow_squash_merge          = true
       allow_update_branch         = false
       archived                    = false
-      branch_protection           = null
+      branch_protection           = null # flashcards release workflow pushes formula updates directly to main
       default_branch              = "main"
       delete_branch_on_merge      = false
       dependabot_security_updates = true
@@ -400,13 +441,18 @@ locals {
       web_commit_signoff_required = false
     },
     "scripts" = {
-      allow_auto_merge            = false
-      allow_merge_commit          = true
-      allow_rebase_merge          = true
-      allow_squash_merge          = true
-      allow_update_branch         = false
-      archived                    = false
-      branch_protection           = null
+      allow_auto_merge    = false
+      allow_merge_commit  = true
+      allow_rebase_merge  = true
+      allow_squash_merge  = true
+      allow_update_branch = false
+      archived            = false
+      branch_protection = {
+        enforce_admins                  = true
+        required_reviews                = 0
+        require_conversation_resolution = true
+        required_status_checks          = []
+      }
       default_branch              = "main"
       delete_branch_on_merge      = false
       dependabot_security_updates = true
@@ -442,13 +488,20 @@ locals {
       web_commit_signoff_required = false
     },
     "template" = {
-      allow_auto_merge            = false
-      allow_merge_commit          = true
-      allow_rebase_merge          = true
-      allow_squash_merge          = true
-      allow_update_branch         = false
-      archived                    = false
-      branch_protection           = null
+      allow_auto_merge    = false
+      allow_merge_commit  = true
+      allow_rebase_merge  = true
+      allow_squash_merge  = true
+      allow_update_branch = false
+      archived            = false
+      branch_protection = {
+        enforce_admins                  = true
+        required_reviews                = 0
+        require_conversation_resolution = true
+        required_status_checks = [
+          "Checks",
+        ]
+      }
       default_branch              = "main"
       delete_branch_on_merge      = false
       dependabot_security_updates = true
@@ -484,13 +537,20 @@ locals {
       web_commit_signoff_required = false
     }
     "repo-sentinel" = {
-      allow_auto_merge            = false
-      allow_merge_commit          = true
-      allow_rebase_merge          = true
-      allow_squash_merge          = true
-      allow_update_branch         = false
-      archived                    = false
-      branch_protection           = null
+      allow_auto_merge    = false
+      allow_merge_commit  = true
+      allow_rebase_merge  = true
+      allow_squash_merge  = true
+      allow_update_branch = false
+      archived            = false
+      branch_protection = {
+        enforce_admins                  = true
+        required_reviews                = 0
+        require_conversation_resolution = true
+        required_status_checks = [
+          "test",
+        ]
+      }
       default_branch              = "main"
       delete_branch_on_merge      = false
       dependabot_security_updates = true
@@ -526,13 +586,18 @@ locals {
       web_commit_signoff_required = false
     }
     "skills" = {
-      allow_auto_merge            = false
-      allow_merge_commit          = true
-      allow_rebase_merge          = true
-      allow_squash_merge          = true
-      allow_update_branch         = false
-      archived                    = false
-      branch_protection           = null
+      allow_auto_merge    = false
+      allow_merge_commit  = true
+      allow_rebase_merge  = true
+      allow_squash_merge  = true
+      allow_update_branch = false
+      archived            = false
+      branch_protection = {
+        enforce_admins                  = true
+        required_reviews                = 0
+        require_conversation_resolution = true
+        required_status_checks          = []
+      }
       default_branch              = "main"
       delete_branch_on_merge      = false
       dependabot_security_updates = true
@@ -568,13 +633,20 @@ locals {
       web_commit_signoff_required = false
     }
     "tools" = {
-      allow_auto_merge            = false
-      allow_merge_commit          = true
-      allow_rebase_merge          = true
-      allow_squash_merge          = true
-      allow_update_branch         = false
-      archived                    = false
-      branch_protection           = null
+      allow_auto_merge    = false
+      allow_merge_commit  = true
+      allow_rebase_merge  = true
+      allow_squash_merge  = true
+      allow_update_branch = false
+      archived            = false
+      branch_protection = {
+        enforce_admins                  = true
+        required_reviews                = 0
+        require_conversation_resolution = true
+        required_status_checks = [
+          "check",
+        ]
+      }
       default_branch              = "main"
       delete_branch_on_merge      = false
       dependabot_security_updates = true
@@ -610,13 +682,20 @@ locals {
       web_commit_signoff_required = false
     }
     "ha-eufy-mower-e15" = {
-      allow_auto_merge            = false
-      allow_merge_commit          = true
-      allow_rebase_merge          = true
-      allow_squash_merge          = true
-      allow_update_branch         = false
-      archived                    = false
-      branch_protection           = null
+      allow_auto_merge    = false
+      allow_merge_commit  = true
+      allow_rebase_merge  = true
+      allow_squash_merge  = true
+      allow_update_branch = false
+      archived            = false
+      branch_protection = {
+        enforce_admins                  = true
+        required_reviews                = 0
+        require_conversation_resolution = true
+        required_status_checks = [
+          "test",
+        ]
+      }
       default_branch              = "main"
       delete_branch_on_merge      = false
       dependabot_security_updates = true
@@ -652,13 +731,20 @@ locals {
       web_commit_signoff_required = false
     }
     "ha-eufy-omni-c20" = {
-      allow_auto_merge            = false
-      allow_merge_commit          = true
-      allow_rebase_merge          = true
-      allow_squash_merge          = true
-      allow_update_branch         = false
-      archived                    = false
-      branch_protection           = null
+      allow_auto_merge    = false
+      allow_merge_commit  = true
+      allow_rebase_merge  = true
+      allow_squash_merge  = true
+      allow_update_branch = false
+      archived            = false
+      branch_protection = {
+        enforce_admins                  = true
+        required_reviews                = 0
+        require_conversation_resolution = true
+        required_status_checks = [
+          "test",
+        ]
+      }
       default_branch              = "main"
       delete_branch_on_merge      = false
       dependabot_security_updates = true
@@ -694,13 +780,20 @@ locals {
       web_commit_signoff_required = false
     }
     "ha-eufy-scale-p2-pro" = {
-      allow_auto_merge            = false
-      allow_merge_commit          = true
-      allow_rebase_merge          = true
-      allow_squash_merge          = true
-      allow_update_branch         = false
-      archived                    = false
-      branch_protection           = null
+      allow_auto_merge    = false
+      allow_merge_commit  = true
+      allow_rebase_merge  = true
+      allow_squash_merge  = true
+      allow_update_branch = false
+      archived            = false
+      branch_protection = {
+        enforce_admins                  = true
+        required_reviews                = 0
+        require_conversation_resolution = true
+        required_status_checks = [
+          "test",
+        ]
+      }
       default_branch              = "main"
       delete_branch_on_merge      = false
       dependabot_security_updates = true
