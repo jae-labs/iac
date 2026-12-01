@@ -134,3 +134,15 @@ jobs:
 
       - name: Terraform Validate
         run: terraform validate
+
+  repository-checks:
+    name: Repository checks
+    if: ${{ always() }}
+    needs: [actionlint, tf-fmt, tf-tflint, tf-validate]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require all CI jobs to succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: echo "$RESULTS" | jq -e 'all(.[]; .result == "success")' > /dev/null
