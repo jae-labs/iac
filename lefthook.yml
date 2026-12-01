@@ -15,6 +15,6 @@ pre-commit:
       run: tflint --recursive --config="$PWD/.tflint.hcl"
     - name: github-actions-lint
       glob: ".github/workflows/*.{yml,yaml}"
-      run: actionlint {staged_files}
+      run: actionlint -ignore '^unexpected key "queue" for "concurrency" section' {staged_files}
     - name: secrets-scan
       run: gitleaks protect --staged --redact --verbose

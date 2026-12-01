@@ -102,7 +102,7 @@ Architecture, state layout, and repo structure live in [docs/architecture.md](do
 
 ### Prerequisites
 
-- [mise](https://mise.jdx.dev/) for managing tool versions (`terraform`, `tflint`, `lefthook`, `ratchet`)
+- [mise](https://mise.jdx.dev/) for managing tool versions (`terraform`, `tflint`, `lefthook`, `actionlint`, `gitleaks`, `ratchet`)
 - [Doppler CLI](https://docs.doppler.com/docs/install-cli) for secrets injection
 - `PG_CONN_STR` pointing to the Terraform PostgreSQL backend (hosted on Supabase)
 - Provider credentials (injected via Doppler for local development):
