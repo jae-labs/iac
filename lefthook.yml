@@ -2,7 +2,7 @@
 # Lefthook Git Hooks
 # https://github.com/evilmartians/lefthook
 #
-# Tool versions are pinned via mise (see mise.toml).
+# Terraform version is pinned in .terraform-version (read natively by mise).
 
 pre-commit:
   jobs:
