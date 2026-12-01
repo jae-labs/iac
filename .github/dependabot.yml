@@ -1,9 +1,18 @@
+---
 version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 99
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
       - "github-actions"
@@ -12,7 +21,15 @@ updates:
   - package-ecosystem: "terraform"
     directory: "/github"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 99
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
       - "terraform"
@@ -21,7 +38,15 @@ updates:
   - package-ecosystem: "terraform"
     directory: "/cloudflare"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 99
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
       - "terraform"
@@ -30,7 +55,15 @@ updates:
   - package-ecosystem: "terraform"
     directory: "/doppler"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 99
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
       - "terraform"
@@ -39,7 +72,15 @@ updates:
   - package-ecosystem: "terraform"
     directory: "/oci"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 99
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
       - "terraform"
@@ -48,7 +89,15 @@ updates:
   - package-ecosystem: "terraform"
     directory: "/sentry"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 99
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
       - "terraform"
@@ -57,7 +106,15 @@ updates:
   - package-ecosystem: "terraform"
     directory: "/tailscale"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 99
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
       - "terraform"
@@ -66,7 +123,15 @@ updates:
   - package-ecosystem: "terraform"
     directory: "/honeycomb"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 99
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
       - "terraform"
