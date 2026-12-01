@@ -55,7 +55,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks          = []
+        required_status_checks          = ["Repository checks"]
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
@@ -211,7 +211,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks          = []
+        required_status_checks          = ["Repository checks"]
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
@@ -453,7 +453,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks          = []
+        required_status_checks          = ["Repository checks"]
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
@@ -598,7 +598,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks          = []
+        required_status_checks          = ["Repository checks"]
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
