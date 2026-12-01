@@ -1,14 +1,20 @@
+---
 # Lefthook Git Hooks
 # https://github.com/evilmartians/lefthook
 #
 # Tool versions are pinned via mise (see mise.toml).
 
 pre-commit:
-  parallel: true
-  commands:
-    tf-fmt:
+  jobs:
+    - name: tf-fmt
       glob: "**/*.tf"
       run: terraform fmt {staged_files}
-    tf-tflint:
+      stage_fixed: true
+    - name: tf-tflint
       glob: "**/*.tf"
       run: tflint --recursive --config="$PWD/.tflint.hcl"
+    - name: github-actions-lint
+      glob: ".github/workflows/*.{yml,yaml}"
+      run: actionlint {staged_files}
+    - name: secrets-scan
+      run: gitleaks protect --staged --redact --verbose
