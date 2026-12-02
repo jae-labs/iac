@@ -61,12 +61,14 @@ jobs:
 
           # Work outside the checkout; give Trivy no network after installation.
           cd "$scratch"
+          mkdir -p "$scratch/home/.trivy/modules"
           # Fail closed if the hosted runner cannot create an isolated network namespace.
           sudo --non-interactive unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- true
           scan() {
             local target=$1
             if ! {
               sudo --non-interactive unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+                env -i HOME="$scratch/home" PATH=/usr/bin:/bin \
                 "$scratch/trivy" config --cache-dir "$scratch/cache" --skip-version-check \
                 --skip-check-update --tf-exclude-downloaded-modules --misconfig-scanners terraform \
                 --exit-code 0 --format json --output "$scratch/report.json" "$target"
@@ -95,7 +97,10 @@ jobs:
               exit 1
             fi
             [[ "$smoke_counts" == $'0\t0' ]]
-            echo "Pinned Trivy binary and JSON parser passed the smoke test."
+            # Verify the same static path against one real root, without disclosing any findings.
+            [[ -d "$GITHUB_WORKSPACE/github" && ! -L "$GITHUB_WORKSPACE/github" ]]
+            scan "$GITHUB_WORKSPACE/github" > /dev/null
+            echo "Offline Trivy smoke tests passed on the generated fixture and tracked github module."
           fi
           if (( ${#modules[@]} == 0 )); then
             echo "No supported Terraform modules changed."
