@@ -61,6 +61,8 @@ jobs:
 
           # Work outside the checkout; give Trivy no network after installation.
           cd "$scratch"
+          # Fail closed if the hosted runner cannot create an isolated network namespace.
+          sudo --non-interactive unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- true
           scan() {
             local target=$1
             if ! sudo --non-interactive unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
@@ -83,7 +85,33 @@ jobs:
           if [[ "$workflow_changed" == true ]]; then
             mkdir "$scratch/smoke"
             printf 'locals { example = "static smoke test" }\n' > "$scratch/smoke/main.tf"
-            [[ "$(scan "$scratch/smoke")" == $'0\t0' ]]
+            if ! smoke_counts=$(scan "$scratch/smoke"); then
+              # Only the generated fixture can produce public diagnostic logs.
+              cat "$scratch/scanner.log" >&2
+              exit 1
+            fi
+            [[ "$smoke_counts" == 
+            echo "Pinned Trivy binary and JSON parser passed the smoke test."
+          fi
+          if (( ${#modules[@]} == 0 )); then
+            echo "No supported Terraform modules changed."
+            exit 0
+          fi
+
+          {
+            echo '### Terraform misconfigurations (report only)'
+            echo
+            echo '| Module | Findings | High or critical |'
+            echo '| --- | ---: | ---: |'
+          } >> "$GITHUB_STEP_SUMMARY"
+          for module in github cloudflare doppler oci tailscale sentry honeycomb; do
+            if [[ ${modules[$module]:-} == 1 ]]; then
+              counts=$(scan "$GITHUB_WORKSPACE/$module")
+              IFS=$'\t' read -r total high <<< "$counts"
+              printf '| %s | %s | %s |\n' "$module" "$total" "$high" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+0\t0' ]]
             echo "Pinned Trivy binary and JSON parser passed the smoke test."
           fi
           if (( ${#modules[@]} == 0 )); then
