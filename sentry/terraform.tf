@@ -4,7 +4,7 @@ terraform {
   required_providers {
     sentry = {
       source  = "jianyuan/sentry"
-      version = "~> 0.17.0"
+      version = "~> 0.18.0"
     }
   }
 
