@@ -11,6 +11,7 @@ on:
       - "tailscale/**"
       - "sentry/**"
       - "honeycomb/**"
+      - "scripts/**"
       - ".github/workflows/*-provider.yml"
       - ".github/workflows/terraform-reusable.yml"
       - ".github/workflows/ci.yml"
@@ -57,6 +58,9 @@ jobs:
             exit 0
           fi
           npx --yes --package markdownlint-cli2@0.18.1 -- markdownlint-cli2 --no-globs -- "${files[@]}"
+
+      - name: Test CI gate diagnostics
+        run: python3 -m unittest discover -s scripts -v
 
   # --- TERRAFORM JOBS ---
   tf-fmt:

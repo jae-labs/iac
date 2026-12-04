@@ -35,3 +35,8 @@ GitHub Actions workflows live in `.github/workflows/`.
 - Terraform repository main requires pull requests, resolved conversations, and passing CI checks, including for administrators; zero approvals are required for the single-maintainer workflow
 - apply workflows use `-lock-timeout=5m` on lock-capable Terraform commands to tolerate transient backend lock contention
 - provider-specific runtime details should stay in workflows, not duplicated here
+
+## CI observability
+
+See [CI reliability and bottleneck diagnostics](ci-observability.md) for what we
+measure, why job spans are not an SLI, and how to inspect a slow required check.
