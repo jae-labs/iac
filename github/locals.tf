@@ -57,7 +57,7 @@ locals {
       branch_protection = {
         enforce_admins                  = true
         required_reviews                = 0
-        require_conversation_resolution = true
+        require_conversation_resolution = false
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
@@ -104,7 +104,7 @@ locals {
       branch_protection = {
         enforce_admins                  = true
         required_reviews                = 0
-        require_conversation_resolution = true
+        require_conversation_resolution = false
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
@@ -151,7 +151,7 @@ locals {
       branch_protection = {
         enforce_admins                  = true
         required_reviews                = 0
-        require_conversation_resolution = true
+        require_conversation_resolution = false
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
@@ -198,7 +198,7 @@ locals {
       branch_protection = {
         enforce_admins                  = true
         required_reviews                = 0
-        require_conversation_resolution = true
+        require_conversation_resolution = false
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
@@ -245,7 +245,7 @@ locals {
       branch_protection = {
         enforce_admins                  = true
         required_reviews                = 0
-        require_conversation_resolution = true
+        require_conversation_resolution = false
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
@@ -292,7 +292,7 @@ locals {
       branch_protection = {
         enforce_admins                  = true
         required_reviews                = 0
-        require_conversation_resolution = true
+        require_conversation_resolution = false
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
@@ -342,7 +342,7 @@ locals {
       branch_protection = {
         enforce_admins                  = true
         required_reviews                = 0
-        require_conversation_resolution = true
+        require_conversation_resolution = false
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
@@ -389,7 +389,7 @@ locals {
       branch_protection = {
         enforce_admins                  = true
         required_reviews                = 0
-        require_conversation_resolution = true
+        require_conversation_resolution = false
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
@@ -436,7 +436,7 @@ locals {
       branch_protection = {
         enforce_admins                  = true
         required_reviews                = 0
-        require_conversation_resolution = true
+        require_conversation_resolution = false
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
@@ -483,7 +483,7 @@ locals {
       branch_protection = {
         enforce_admins                  = true
         required_reviews                = 0
-        require_conversation_resolution = true
+        require_conversation_resolution = false
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
@@ -530,7 +530,7 @@ locals {
       branch_protection = {
         enforce_admins                  = true
         required_reviews                = 0
-        require_conversation_resolution = true
+        require_conversation_resolution = false
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
@@ -577,7 +577,7 @@ locals {
       branch_protection = {
         enforce_admins                  = true
         required_reviews                = 0
-        require_conversation_resolution = true
+        require_conversation_resolution = false
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
@@ -624,7 +624,7 @@ locals {
       branch_protection = {
         enforce_admins                  = true
         required_reviews                = 0
-        require_conversation_resolution = true
+        require_conversation_resolution = false
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
@@ -671,7 +671,7 @@ locals {
       branch_protection = {
         enforce_admins                  = true
         required_reviews                = 0
-        require_conversation_resolution = true
+        require_conversation_resolution = false
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
@@ -718,7 +718,7 @@ locals {
       branch_protection = {
         enforce_admins                  = true
         required_reviews                = 0
-        require_conversation_resolution = true
+        require_conversation_resolution = false
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
@@ -765,7 +765,7 @@ locals {
       branch_protection = {
         enforce_admins                  = true
         required_reviews                = 0
-        require_conversation_resolution = true
+        require_conversation_resolution = false
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
