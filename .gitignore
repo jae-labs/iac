@@ -1,8 +1,22 @@
 # Terraform
 **/.terraform/
 *.tfstate
-*.tfstate.backup
+*.tfstate.*
+.terraform.tfstate.lock.info
 *.tfplan
+tfplan
+crash.log
+crash.*.log
+
+# Local variables, overrides, and CLI credentials
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
 
 # Local tooling
 .DS_Store
@@ -10,5 +24,7 @@
 
 # Secrets
 .env
+.env.*
+!.env.example
 *.pem
 *-sa-key.json
