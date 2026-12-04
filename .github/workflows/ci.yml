@@ -148,6 +148,7 @@ jobs:
         with:
           apikey: ${{ env.HONEYCOMB_API_KEY }}
           dataset: gha-builds
+          matrix-key: ${{ matrix.module }}
           status: ${{ job.status }}
 
       - name: Checkout code
