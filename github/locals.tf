@@ -1,6 +1,9 @@
 locals {
   org = "jae-labs"
 
+  # Repositories opt in only after their standardized CI gate exists on main.
+  required_ci_checks = ["Repository checks"]
+
   org_settings = {
     name                                                         = "JAE Labs"
     billing_email                                                = "luiz@justanother.engineer"
@@ -55,7 +58,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks          = []
+        required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
@@ -102,18 +105,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks = [
-          "GitHub Actions Lint",
-          "Terraform Format Check",
-          "Terraform Lint",
-          "Terraform Validate (github)",
-          "Terraform Validate (cloudflare)",
-          "Terraform Validate (doppler)",
-          "Terraform Validate (honeycomb)",
-          "Terraform Validate (oci)",
-          "Terraform Validate (sentry)",
-          "Terraform Validate (tailscale)",
-        ]
+        required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
@@ -160,11 +152,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks = [
-          "Code Quality & Build Check",
-          "Tenant Isolation Guardrails",
-          "Scraper Quality & Tests",
-        ]
+        required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
@@ -211,7 +199,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks          = []
+        required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
@@ -258,14 +246,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks = [
-          "Lint",
-          "Test",
-          "Build (ubuntu-latest, amd64)",
-          "Build (macos-latest, amd64)",
-          "Build (macos-latest, arm64)",
-          "Security Scan",
-        ]
+        required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
       delete_branch_on_merge      = true
@@ -312,9 +293,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks = [
-          "Code Quality & Build Check",
-        ]
+        required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
@@ -364,7 +343,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks          = []
+        required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
@@ -401,13 +380,18 @@ locals {
       web_commit_signoff_required = false
     },
     "homebrew-formulae" = {
-      allow_auto_merge            = false
-      allow_merge_commit          = true
-      allow_rebase_merge          = true
-      allow_squash_merge          = true
-      allow_update_branch         = false
-      archived                    = false
-      branch_protection           = null # flashcards release workflow pushes formula updates directly to main
+      allow_auto_merge    = false
+      allow_merge_commit  = true
+      allow_rebase_merge  = true
+      allow_squash_merge  = true
+      allow_update_branch = false
+      archived            = false
+      branch_protection = {
+        enforce_admins                  = true
+        required_reviews                = 0
+        require_conversation_resolution = true
+        required_status_checks          = local.required_ci_checks
+      }
       default_branch              = "main"
       delete_branch_on_merge      = false
       dependabot_security_updates = true
@@ -453,7 +437,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks          = []
+        required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
@@ -500,9 +484,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks = [
-          "Checks",
-        ]
+        required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
@@ -549,9 +531,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks = [
-          "test",
-        ]
+        required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
@@ -598,7 +578,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks          = []
+        required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
@@ -645,9 +625,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks = [
-          "check",
-        ]
+        required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
@@ -694,9 +672,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks = [
-          "test",
-        ]
+        required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
@@ -743,9 +719,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks = [
-          "test",
-        ]
+        required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
@@ -792,9 +766,7 @@ locals {
         enforce_admins                  = true
         required_reviews                = 0
         require_conversation_resolution = true
-        required_status_checks = [
-          "test",
-        ]
+        required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
       delete_branch_on_merge      = false
