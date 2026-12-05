@@ -3,6 +3,10 @@
 set -euo pipefail
 expected=${1:?expected create count required}
 [[ "$expected" == '7' || "$expected" == '0' ]]
+shift
+if (( $# > 0 )); then
+  [[ "$expected" == '7' && "$#" == '1' && "$1" == '--allow-update-drift' ]]
+fi
 umask 077
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
@@ -14,7 +18,7 @@ if ! terraform show -json "$scratch/plan" > "$scratch/plan.json" 2>"$scratch/sho
   echo '::error::Terraform could not export the saved Honeycomb plan as JSON. No raw diagnostics were published.'
   exit 1
 fi
-python3 ../scripts/guard-honeycomb-plan.py summary --expect-create "$expected" < "$scratch/plan.json"
+python3 ../scripts/guard-honeycomb-plan.py summary --expect-create "$expected" "$@" < "$scratch/plan.json"
 if ! terraform apply -lock-timeout=5m -input=false -no-color "$scratch/plan" > "$scratch/apply.log" 2>&1; then
   echo '::error::Honeycomb rollout apply failed. No raw diagnostics were published.'
   exit 1

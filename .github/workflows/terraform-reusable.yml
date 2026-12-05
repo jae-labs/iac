@@ -146,6 +146,15 @@ jobs:
             fi
             added=$(git diff --name-only --no-renames --diff-filter=A "$TF_PUSH_BEFORE" "$GITHUB_SHA" -- \
               ci_diagnostics.tf ci_feedback.tf ci_diagnostics_rollout_retry.tf)
+            retry=$(git diff --name-only --no-renames --diff-filter=M "$TF_PUSH_BEFORE" "$GITHUB_SHA" -- \
+              ci_diagnostics_rollout_retry.tf)
+            if [[ -n "$retry" ]] &&
+               grep -Fxq '# Allow at most two refresh-only updates for this rollout.' ci_diagnostics_rollout_retry.tf &&
+               ! git show "$TF_PUSH_BEFORE:honeycomb/ci_diagnostics_rollout_retry.tf" |
+                 grep -Fxq '# Allow at most two refresh-only updates for this rollout.'; then
+              bash ../scripts/guarded-honeycomb-rollout.sh 7 --allow-update-drift
+              exit 0
+            fi
             if [[ -n "$added" ]]; then
               expected=0
               if grep -Fxq 'honeycomb/ci_diagnostics.tf' <<< "$added" ||
