@@ -160,6 +160,20 @@ jobs:
                   if isinstance(payload, list):
                       remote[kind] = sum(isinstance(entry, dict) and entry.get(key_name) in known
                                          for entry in payload)
+          # Provider v0.57.0 uses the environment route for the `datasets` form.
+          result, payload = get("/1/slos/__all__")
+          remote["slos_environment_status"] = result if isinstance(payload, list) or result != "ok" else "unexpected_shape"
+          if isinstance(payload, list):
+              remote["slos_environment"] = sum(
+                  isinstance(entry, dict)
+                  and entry.get("name") in (
+                      "CI PR feedback availability (provisional)",
+                      "CI PR feedback speed (provisional)",
+                  )
+                  and isinstance(entry.get("dataset_slugs"), list)
+                  and slug in entry["dataset_slugs"]
+                  for entry in payload
+              )
           print(json.dumps({"remote_counts": remote}, sort_keys=True))
           PY
 
