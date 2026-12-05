@@ -93,6 +93,16 @@ class GitHubCheckAdapterTests(unittest.TestCase):
         self.assertEqual(report["attempts"], [])
         self.assertEqual([x["reason"] for x in gaps], ["ambiguous_check_association"] * 2)
 
+    def test_unbound_ledger_revision_is_retained_and_unknown(self):
+        value = ledger()
+        value["revisions"][0].pop("check_sha")
+        value["revisions"][0].pop("check_app_id")
+        report, gaps = adapter.reconcile_input(value, lambda *_: self.fail("unexpected request"), NOW)
+        self.assertEqual(len(report["revisions"]), 1)
+        self.assertFalse(report["verdicts_complete"])
+        self.assertEqual(report["attempts"], [])
+        self.assertEqual(gaps[0]["reason"], "check_identity_unbound")
+
     def test_rejects_non_jae_labs_before_requesting(self):
         value = ledger()
         value["revisions"][0]["repo"] = "personal/other"
@@ -102,3 +112,4 @@ class GitHubCheckAdapterTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

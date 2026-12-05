@@ -68,7 +68,7 @@ variable "ci_feedback" {
     condition = !var.ci_feedback.native_slo || (
       var.ci_feedback.latency_threshold_seconds > 0 &&
       var.ci_feedback.slo_target_percentage > 0 && var.ci_feedback.slo_target_percentage <= 99.9999 &&
-      abs(var.ci_feedback.slo_target_percentage * 10000 - round(var.ci_feedback.slo_target_percentage * 10000)) < 0.000001
+      abs(var.ci_feedback.slo_target_percentage * 10000 - floor(var.ci_feedback.slo_target_percentage * 10000 + 0.5)) < 0.000001
     )
     error_message = "The latency SLO requires a shorter latency threshold and target (0, 99.9999] with at most four decimal places."
   }
@@ -76,7 +76,7 @@ variable "ci_feedback" {
   validation {
     condition = !var.ci_feedback.native_availability_slo || (
       var.ci_feedback.availability_target_percentage > 0 && var.ci_feedback.availability_target_percentage <= 99.9999 &&
-      abs(var.ci_feedback.availability_target_percentage * 10000 - round(var.ci_feedback.availability_target_percentage * 10000)) < 0.000001
+      abs(var.ci_feedback.availability_target_percentage * 10000 - floor(var.ci_feedback.availability_target_percentage * 10000 + 0.5)) < 0.000001
     )
     error_message = "The availability SLO requires its own target (0, 99.9999] with at most four decimal places."
   }
