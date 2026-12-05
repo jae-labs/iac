@@ -31,10 +31,14 @@ def verify_paths(lines):
         raise ValueError("Only known additive Honeycomb observability files are allowed")
 
 
+class IncompletePlan(ValueError):
+    """Terraform did not provide a complete, supported, error-free plan."""
+
+
 def verify_plan(plan):
     if (str(plan.get("format_version", "")).split(".")[0] != "1" or
             plan.get("errored") is True or plan.get("complete") is not True):
-        raise ValueError("Expected complete Terraform JSON plan")
+        raise IncompletePlan
     counts = Counter(create=0, update=0, delete=0, replace=0, other=0, unrelated=0, state_only=0, drift=0)
     if (plan.get("deferred_changes") or plan.get("action_invocations") or
             any(v.get("actions") != ["no-op"] for v in plan.get("output_changes", {}).values())):
@@ -81,7 +85,9 @@ def main():
             print(json.dumps(dict(counts), sort_keys=True))
             if not accepted or (args.expect_create is not None and counts["create"] != args.expect_create):
                 parser.exit(2, "Unreviewed changes present. No raw plan was published.\n")
-    except (ValueError, KeyError, TypeError):
+    except IncompletePlan:
+        parser.exit(2, "Terraform plan is incomplete, errored, or uses an unsupported format. No raw plan was published.\n")
+    except (ValueError, KeyError, TypeError, AttributeError):
         parser.exit(2, "Invalid or out-of-scope plan input. No raw details were published.\n")
 
 
