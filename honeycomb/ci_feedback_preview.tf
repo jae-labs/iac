@@ -1,3 +1,4 @@
+# Approved schema retry: declare only the six preview source columns.
 # Approved diagnostic retry: identify the remaining Honeycomb apply failure.
 # Approved resume: reconcile only missing preview resources.
 # Approved retry: at most one refresh-only update with unchanged identity.
@@ -50,7 +51,29 @@ resource "honeycombio_dataset" "ci_feedback_preview" {
   }
 }
 
+resource "honeycombio_column" "ci_feedback_preview_source" {
+  for_each = {
+    "ci.feedback.elapsed_ms"            = "integer"
+    "ci.feedback.hard_deadline_seconds" = "integer"
+    "ci.feedback.state"                 = "string"
+    "ci.policy.scope"                   = "string"
+    "ci.repository"                     = "string"
+    "event.kind"                        = "string"
+  }
+
+  dataset     = honeycombio_dataset.ci_feedback_preview.slug
+  name        = each.key
+  type        = each.value
+  description = "Source field for the provisional CI feedback event contract."
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 resource "honeycombio_derived_column" "ci_feedback_preview" {
+  depends_on = [honeycombio_column.ci_feedback_preview_source]
+
   for_each    = local.ci_feedback_preview_objectives
   dataset     = honeycombio_dataset.ci_feedback_preview.slug
   alias       = "sli.ci.pr.feedback.${each.key}.preview_v1"
