@@ -47,6 +47,38 @@ class GuardTests(unittest.TestCase):
         value["resource_drift"] = [{"mode": "managed", "change": {"actions": ["update"]}}]
         self.assertFalse(guard.verify_plan(value, preview=True)[1])
 
+    def test_preview_retry_allows_one_identity_preserving_refresh_update(self):
+        value = plan(["create"])
+        value["resource_changes"] = [
+            plan(["create"], address)["resource_changes"][0]
+            for address in sorted(guard.PREVIEW_CREATES)
+        ]
+        drift = {
+            "mode": "managed", "address": "honeycombio_flexible_board.ci_diagnostics",
+            "provider_name": "registry.terraform.io/honeycombio/honeycombio",
+            "change": {
+                "actions": ["update"], "before": {"id": "test", "example": 1},
+                "after": {"id": "test", "example": 2},
+            },
+        }
+        value["resource_drift"] = [drift]
+        self.assertFalse(guard.verify_plan(value, preview=True)[1])
+        self.assertTrue(guard.verify_plan(value, preview=True, preview_retry=True)[1])
+        value["resource_drift"] = [drift, drift]
+        self.assertFalse(guard.verify_plan(value, preview=True, preview_retry=True)[1])
+        value["resource_drift"] = [drift]
+        value["resource_changes"].append(plan(["update"])["resource_changes"][0])
+        self.assertFalse(guard.verify_plan(value, preview=True, preview_retry=True)[1])
+        value["resource_changes"].pop()
+        drift["change"]["after"]["id"] = "different"
+        self.assertFalse(guard.verify_plan(value, preview=True, preview_retry=True)[1])
+        drift["change"]["after"]["id"] = "test"
+        drift["change"]["actions"] = ["delete"]
+        self.assertFalse(guard.verify_plan(value, preview=True, preview_retry=True)[1])
+        drift["change"]["actions"] = ["update"]
+        drift["change"]["importing"] = {"id": "test"}
+        self.assertFalse(guard.verify_plan(value, preview=True, preview_retry=True)[1])
+
     def test_allowed_additive_paths_only(self):
         guard.verify_paths(["A\thoneycomb/ci_diagnostics.tf\n"])
         for entry in ("M\thoneycomb/terraform.tf", "A\t.github/workflows/action.yml", "A\toffscope.txt"):

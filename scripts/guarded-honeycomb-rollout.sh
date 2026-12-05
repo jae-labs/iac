@@ -4,7 +4,7 @@ set -euo pipefail
 expected=${1:?expected create count required}
 shift
 if [[ "$expected" == '5' ]]; then
-  [[ "$#" == '1' && "$1" == '--preview' ]]
+  [[ "$#" == '1' && "$1" == '--preview' || "$#" == '2' && "$1" == '--preview' && "$2" == '--preview-retry' ]]
 elif [[ "$expected" != '7' && "$expected" != '0' ]]; then
   exit 2
 elif (( $# > 0 )); then
