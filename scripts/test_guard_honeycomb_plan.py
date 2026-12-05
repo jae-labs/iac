@@ -30,6 +30,23 @@ class GuardTests(unittest.TestCase):
         candidate = plan(["update"])
         self.assertFalse(guard.verify_plan(candidate, allow_update_drift=True)[1])
 
+    def test_preview_requires_exact_managed_additions(self):
+        value = plan(["create"])
+        value["resource_changes"] = [
+            plan(["create"], address)["resource_changes"][0]
+            for address in sorted(guard.PREVIEW_CREATES)
+        ]
+        self.assertEqual(len(value["resource_changes"]), 5)
+        self.assertTrue(guard.verify_plan(value, preview=True)[1])
+        self.assertFalse(guard.verify_plan(value)[1])
+        original = value["resource_changes"][0]
+        for wrong in ("honeycombio_dataset.unrelated", value["resource_changes"][1]["address"]):
+            value["resource_changes"][0] = plan(["create"], wrong)["resource_changes"][0]
+            self.assertFalse(guard.verify_plan(value, preview=True)[1])
+        value["resource_changes"][0] = original
+        value["resource_drift"] = [{"mode": "managed", "change": {"actions": ["update"]}}]
+        self.assertFalse(guard.verify_plan(value, preview=True)[1])
+
     def test_allowed_additive_paths_only(self):
         guard.verify_paths(["A\thoneycomb/ci_diagnostics.tf\n"])
         for entry in ("M\thoneycomb/terraform.tf", "A\t.github/workflows/action.yml", "A\toffscope.txt"):
