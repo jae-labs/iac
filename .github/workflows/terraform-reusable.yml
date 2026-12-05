@@ -129,7 +129,11 @@ jobs:
             unset PROVIDER_TOKEN GH_TOKEN CLOUDFLARE_API_TOKEN DOPPLER_TOKEN SENTRY_AUTH_TOKEN TAILSCALE_API_KEY
           fi
           if [[ "$TF_MODULE_PATH" == 'honeycomb' ]]; then
-            git cat-file -e "$TF_PUSH_BEFORE^{commit}"
+            if ! git cat-file -e "$TF_PUSH_BEFORE^{commit}" 2>/dev/null ||
+               ! git merge-base --is-ancestor "$TF_PUSH_BEFORE" "$GITHUB_SHA"; then
+              echo "::error::Cannot verify the previous Honeycomb commit as an ancestor; refusing to run an unguarded apply."
+              exit 1
+            fi
             added=$(git diff --name-only --no-renames --diff-filter=A "$TF_PUSH_BEFORE" "$GITHUB_SHA" -- \
               ci_diagnostics.tf ci_feedback.tf)
             if [[ -n "$added" ]]; then
