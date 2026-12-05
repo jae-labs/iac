@@ -172,6 +172,19 @@ jobs:
                   if isinstance(payload, list):
                       remote[kind] = sum(isinstance(entry, dict) and entry.get(key_name) in known
                                          for entry in payload)
+          # Count schema coverage for the fields actually referenced by the preview SLIs.
+          expected_columns = {
+              "event.kind", "ci.policy.scope", "ci.feedback.hard_deadline_seconds",
+              "ci.repository", "ci.feedback.state", "ci.feedback.elapsed_ms",
+          }
+          result, payload = get("/1/columns/" + slug)
+          remote["source_columns_status"] = result if isinstance(payload, list) or result != "ok" else "unexpected_shape"
+          if isinstance(payload, list):
+              present = {entry.get("key") for entry in payload
+                         if isinstance(entry, dict) and isinstance(entry.get("key"), str)}
+              remote["source_columns_present"] = len(expected_columns & present)
+              remote["source_columns_required"] = len(expected_columns)
+
           # Provider v0.57.0 uses the environment route for the `datasets` form.
           result, payload = get("/1/slos/__all__")
           remote["slos_environment_status"] = result if isinstance(payload, list) or result != "ok" else "unexpected_shape"
