@@ -9,19 +9,20 @@ ALLOWED_PATHS = {
     "honeycomb/ci_diagnostics.tf",
     "honeycomb/ci_feedback.tf",
 }
-ALLOWED_PREFIXES = (
-    "honeycombio_query.ci_diagnostics[",
-    "honeycombio_query_annotation.ci_diagnostics[",
+ALLOWED_ADDRESSES = {
+    "honeycombio_query.ci_diagnostics",
+    "honeycombio_query_annotation.ci_diagnostics",
     "honeycombio_flexible_board.ci_diagnostics",
-    "honeycombio_dataset.ci_pr_feedback",
-    "honeycombio_derived_column.ci_feedback_",
-    "honeycombio_query.ci_feedback[",
-    "honeycombio_query_annotation.ci_feedback[",
-    "honeycombio_flexible_board.ci_feedback",
-    "honeycombio_slo.ci_feedback_",
-    "honeycombio_burn_alert.ci_feedback_",
-    "honeycombio_trigger.ci_feedback_",
-)
+    "honeycombio_derived_column.ci_feedback_timely",
+    "honeycombio_derived_column.ci_feedback_available",
+    "honeycombio_query.ci_feedback_report",
+    "honeycombio_query_annotation.ci_feedback_report",
+    "honeycombio_flexible_board.ci_feedback_report",
+    "honeycombio_slo.ci_feedback",
+    "honeycombio_slo.ci_feedback_availability",
+    "honeycombio_burn_alert.ci_feedback",
+    "honeycombio_trigger.ci_feedback_active_blocker",
+}
 
 
 def verify_paths(lines):
@@ -59,7 +60,7 @@ def verify_plan(plan):
             counts["replace"] += 1
         else:
             counts["other"] += 1
-        if not entry["address"].startswith(ALLOWED_PREFIXES):
+        if entry["address"].split("[", 1)[0] not in ALLOWED_ADDRESSES:
             counts["unrelated"] += 1
     # This pilot is additive. In-place changes and existing drift also require
     # independent review, rather than a green result from a counts-only view.

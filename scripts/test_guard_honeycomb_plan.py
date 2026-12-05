@@ -32,9 +32,10 @@ class GuardTests(unittest.TestCase):
             counts, accepted = guard.verify_plan(plan(actions))
             self.assertFalse(accepted)
             self.assertEqual(counts[field], 1)
-        counts, accepted = guard.verify_plan(plan(["create"], "honeycombio_dataset.unrelated"))
-        self.assertFalse(accepted)
-        self.assertEqual(counts["unrelated"], 1)
+        for address in ("honeycombio_dataset.unrelated", "honeycombio_flexible_board.ci_diagnostics_extra"):
+            counts, accepted = guard.verify_plan(plan(["create"], address))
+            self.assertFalse(accepted)
+            self.assertEqual(counts["unrelated"], 1)
 
     def test_import_moves_and_drift_do_not_pass(self):
         counts, accepted = guard.verify_plan(plan(["no-op"], importing={"id": "redacted"}))
