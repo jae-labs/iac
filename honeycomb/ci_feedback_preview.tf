@@ -1,3 +1,4 @@
+# Approved diagnostic retry: identify the remaining Honeycomb apply failure.
 # Approved resume: reconcile only missing preview resources.
 # Approved retry: at most one refresh-only update with unchanged identity.
 # Provisional CI feedback objectives. Never interpret an empty or unreconciled

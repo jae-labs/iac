@@ -49,6 +49,31 @@ if ! terraform apply -lock-timeout=5m -input=false -no-color "$scratch/plan" > "
     elif grep -Eiq 'state snapshot|failed to persist|state lock' "$scratch/apply.log"; then
       kind=state_backend
     fi
+    for component in derived_column slo postgres provider; do
+      case "$component" in
+        derived_column) pattern='(^|[[:space:]])with honeycombio_derived_column[.]' ;;
+        slo) pattern='(^|[[:space:]])with honeycombio_slo[.]|Error: Creating Honeycomb SLO' ;;
+        postgres) pattern='(^|[[:space:]])(Error: .*state|pq:|SQLSTATE|advisory lock)' ;;
+        provider) pattern='(^|[[:space:]])Error: (Provider|Plugin|Invalid provider)' ;;
+      esac
+      if grep -Eiq "$pattern" "$scratch/apply.log"; then
+        printf 'Honeycomb apply diagnostic component: %s\n' "$component"
+      fi
+    done
+    for reason in invalid_field scope access forbidden_feature response_size conflict timeout; do
+      case "$reason" in
+        invalid_field) pattern='(invalid|unrecognized|unknown|missing|required|unsupported).{0,80}(expression|field|column|alias|sli)|(expression|field|column|alias|sli).{0,80}(invalid|unknown|required|does not exist|not found|must)' ;;
+        scope) pattern='(dataset|environment).{0,80}(scope|wide|same|different|match)|(scope|wide|same|different|match).{0,80}(dataset|environment)' ;;
+        access) pattern='(unknown API key|not authori[sz]ed|does not have access|not permitted|permission)' ;;
+        forbidden_feature) pattern='(not enabled|not available|not supported|entitlement|plan tier|upgrade your plan)' ;;
+        response_size) pattern='(too (long|large|many)|maximum (length|size|number)|exceeds.{0,30}limit)' ;;
+        conflict) pattern='(already in use|already exists|duplicate|conflict)' ;;
+        timeout) pattern='(context canceled|context deadline exceeded|unexpected EOF|connection reset|broken pipe)' ;;
+      esac
+      if grep -Eiq "$pattern" "$scratch/apply.log"; then
+        printf 'Honeycomb apply diagnostic signal: %s\n' "$reason"
+      fi
+    done
     printf '::error::Honeycomb preview apply failed (%s). No raw diagnostics were published.\n' "$kind"
   else
     echo '::error::Honeycomb rollout apply failed. No raw diagnostics were published.'
