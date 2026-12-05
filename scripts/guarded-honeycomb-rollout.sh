@@ -2,9 +2,12 @@
 # Invoked only for the first addition of reviewed CI observation definitions.
 set -euo pipefail
 expected=${1:?expected create count required}
-[[ "$expected" == '7' || "$expected" == '0' ]]
 shift
-if (( $# > 0 )); then
+if [[ "$expected" == '5' ]]; then
+  [[ "$#" == '1' && "$1" == '--preview' ]]
+elif [[ "$expected" != '7' && "$expected" != '0' ]]; then
+  exit 2
+elif (( $# > 0 )); then
   [[ "$expected" == '7' && "$#" == '1' && "$1" == '--allow-update-drift' ]]
 fi
 umask 077

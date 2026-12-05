@@ -1,0 +1,92 @@
+# Provisional CI feedback objectives. Never interpret an empty or unreconciled
+# dataset as a healthy error budget. No alerts are attached to this rollout.
+locals {
+  ci_feedback_preview_scope = "jae-labs-preview-v1"
+
+  ci_feedback_preview_repositories = toset([
+    "jae-labs/.github",
+    "jae-labs/dotfiles",
+    "jae-labs/flashcards",
+    "jae-labs/ha-eufy-mower-e15",
+    "jae-labs/ha-eufy-omni-c20",
+    "jae-labs/ha-eufy-scale-p2-pro",
+    "jae-labs/homebrew-formulae",
+    "jae-labs/jobpulse",
+    "jae-labs/pages",
+    "jae-labs/repo-sentinel",
+    "jae-labs/sandbox",
+    "jae-labs/scripts",
+    "jae-labs/skills",
+    "jae-labs/template",
+    "jae-labs/terraform",
+    "jae-labs/tools",
+  ])
+  ci_feedback_preview_repo_checks = join(", ", [
+    for repo in sort(tolist(local.ci_feedback_preview_repositories)) :
+    format("$ci.repository = %s", jsonencode(repo))
+  ])
+  ci_feedback_preview_objectives = {
+    availability = {
+      deadline_seconds = 1200
+      target           = 99
+    }
+    speed = {
+      deadline_seconds = 600
+      target           = 95
+    }
+  }
+}
+
+resource "honeycombio_dataset" "ci_feedback_preview" {
+  name             = "gha-ci-pr-feedback-preview"
+  description      = "Provisional feedback for all 16 JAE Labs repos. No production reliability claim until independently reconciled against GitHub."
+  delete_protected = true
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "honeycombio_derived_column" "ci_feedback_preview" {
+  for_each    = local.ci_feedback_preview_objectives
+  dataset     = honeycombio_dataset.ci_feedback_preview.slug
+  alias       = "sli.ci.pr.feedback.${each.key}.preview_v1"
+  description = "Provisional. One event per eligible PR revision, with a trustworthy verdict within ${each.value.deadline_seconds} seconds. Reconcile ingestion against GitHub before interpreting the result."
+
+  expression = trimspace(<<-EOT
+    IF(
+      AND(
+        $event.kind = "ci.pr.feedback",
+        $ci.policy.scope = ${jsonencode(local.ci_feedback_preview_scope)},
+        $ci.feedback.hard_deadline_seconds = 1200,
+        OR(${local.ci_feedback_preview_repo_checks})
+      ),
+      IF(
+        $ci.feedback.state = "blocked",
+        false,
+        IF(
+          AND(
+            $ci.feedback.state = "decisive",
+            EXISTS($ci.feedback.elapsed_ms),
+            $ci.feedback.elapsed_ms >= 0
+          ),
+          $ci.feedback.elapsed_ms <= ${each.value.deadline_seconds * 1000},
+          null
+        )
+      ),
+      null
+    )
+  EOT
+  )
+}
+
+resource "honeycombio_slo" "ci_feedback_preview" {
+  for_each          = local.ci_feedback_preview_objectives
+  name              = "CI PR feedback ${each.key} (provisional)"
+  description       = "PREVIEW: no alerts or reliability guarantees. Includes eligible PR revision events across the 16 JAE Labs repositories; reconcile coverage and deduplication independently against GitHub."
+  datasets          = [honeycombio_dataset.ci_feedback_preview.slug]
+  sli               = honeycombio_derived_column.ci_feedback_preview[each.key].alias
+  target_percentage = each.value.target
+  time_period       = 28
+  tags              = { area = "ci", status = "provisional" }
+}

@@ -23,6 +23,13 @@ ALLOWED_ADDRESSES = {
     "honeycombio_burn_alert.ci_feedback",
     "honeycombio_trigger.ci_feedback_active_blocker",
 }
+PREVIEW_CREATES = {
+    "honeycombio_dataset.ci_feedback_preview",
+    'honeycombio_derived_column.ci_feedback_preview["availability"]',
+    'honeycombio_derived_column.ci_feedback_preview["speed"]',
+    'honeycombio_slo.ci_feedback_preview["availability"]',
+    'honeycombio_slo.ci_feedback_preview["speed"]',
+}
 
 
 def verify_paths(lines):
@@ -35,7 +42,7 @@ class IncompletePlan(ValueError):
     """Terraform did not provide a complete, supported, error-free plan."""
 
 
-def verify_plan(plan, allow_update_drift=False):
+def verify_plan(plan, allow_update_drift=False, preview=False):
     if (str(plan.get("format_version", "")).split(".")[0] != "1" or
             plan.get("errored") is True or plan.get("complete") is not True):
         raise IncompletePlan
@@ -49,6 +56,7 @@ def verify_plan(plan, allow_update_drift=False):
             if allow_update_drift and (drift["change"]["actions"] != ["update"] or
                                        drift["change"].get("importing") or drift.get("previous_address")):
                 counts["other"] += 1
+    created = []
     for entry in plan.get("resource_changes", []):
         if entry.get("mode") != "managed":
             continue
@@ -60,6 +68,7 @@ def verify_plan(plan, allow_update_drift=False):
             continue
         if actions == ["create"]:
             counts["create"] += 1
+            created.append(entry["address"])
         elif actions == ["update"]:
             counts["update"] += 1
         elif actions == ["delete"]:
@@ -68,11 +77,15 @@ def verify_plan(plan, allow_update_drift=False):
             counts["replace"] += 1
         else:
             counts["other"] += 1
-        if entry["address"].split("[", 1)[0] not in ALLOWED_ADDRESSES:
+        allowed = (entry["address"] in PREVIEW_CREATES if preview else
+                   entry["address"].split("[", 1)[0] in ALLOWED_ADDRESSES)
+        if not allowed:
             counts["unrelated"] += 1
     # This pilot is additive. In-place changes and existing drift also require
     # independent review, rather than a green result from a counts-only view.
     counts_are_safe = not any(count for key, count in counts.items() if key not in {"create", "drift"})
+    if preview:
+        counts_are_safe = counts_are_safe and Counter(created) == Counter(PREVIEW_CREATES)
     return counts, counts_are_safe and counts["drift"] <= (2 if allow_update_drift else 0)
 
 
@@ -81,14 +94,18 @@ def main():
     parser.add_argument("mode", choices=("paths", "summary"))
     parser.add_argument("--expect-create", type=int)
     parser.add_argument("--allow-update-drift", action="store_true")
+    parser.add_argument("--preview", action="store_true")
     args = parser.parse_args()
+    if args.preview and (args.mode != "summary" or args.expect_create != 5 or args.allow_update_drift):
+        parser.error("The preview rollout accepts only the exact five expected additions and no drift.")
     if args.allow_update_drift and (args.mode != "summary" or args.expect_create != 7):
         parser.error("The refresh-only exception is limited to the seven-addition recovery.")
     try:
         if args.mode == "paths":
             verify_paths(sys.stdin)
         else:
-            counts, accepted = verify_plan(json.load(sys.stdin), allow_update_drift=args.allow_update_drift)
+            counts, accepted = verify_plan(json.load(sys.stdin), allow_update_drift=args.allow_update_drift,
+                                           preview=args.preview)
             print(json.dumps(dict(counts), sort_keys=True))
             if not accepted or (args.expect_create is not None and counts["create"] != args.expect_create):
                 parser.exit(2, "Unreviewed changes present. No raw plan was published.\n")
