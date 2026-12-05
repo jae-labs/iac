@@ -80,18 +80,22 @@ def reconcile_input(ledger, fetch, now):
     revisions = []
     owners = defaultdict(set)
     for row in ledger["revisions"]:
-        owners[(row["repo"], row["check_sha"])].add((row["pr"], row["revision_id"]))
+        if row.get("check_sha"):
+            owners[(row["repo"], row["check_sha"])].add((row["pr"], row["revision_id"]))
     for row in ledger["revisions"]:
-        repo, sha = row["repo"], row["check_sha"]
-        if not REPO.fullmatch(repo) or not SHA.fullmatch(sha) or not SHA.fullmatch(row["head_sha"]):
-            raise ValueError("Out-of-scope repository or missing exact commit SHA")
-        app, name = row["check_app_id"], row.get("check_name", "Repository checks")
-        if type(app) is not int or app < 1 or not name:
-            raise ValueError("Pin the required GitHub check name and positive app ID")
+        repo, sha = row["repo"], row.get("check_sha")
+        if not REPO.fullmatch(repo) or not SHA.fullmatch(row["head_sha"]):
+            raise ValueError("Out-of-scope repository or missing exact head SHA")
         revision = {key: row[key] for key in ("repo", "pr", "revision_id", "head_sha", "eligible_at")}
         if "superseded_at" in row:
             revision["superseded_at"] = row["superseded_at"]
         revisions.append(revision)
+        app, name = row.get("check_app_id"), row.get("check_name", "Repository checks")
+        if sha is None and app is None:
+            gaps.append({"repo": repo, "revision_id": row["revision_id"], "reason": "check_identity_unbound"})
+            continue
+        if not isinstance(sha, str) or not SHA.fullmatch(sha) or type(app) is not int or app < 1 or not name:
+            raise ValueError("Pin the exact check SHA, name, and positive application ID")
         eligible = datetime.fromisoformat(row["eligible_at"].replace("Z", "+00:00"))
         if eligible.tzinfo is None:
             raise ValueError("eligible_at must have an explicit timezone")
@@ -162,3 +166,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
