@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Invoked only for the first addition of reviewed CI observation definitions.
+set -euo pipefail
+expected=${1:?expected create count required}
+[[ "$expected" == '7' || "$expected" == '0' ]]
+umask 077
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+if ! terraform plan -lock-timeout=5m -input=false -no-color -out="$scratch/plan" > "$scratch/plan.log" 2>&1; then
+  echo '::error::Honeycomb rollout plan failed. No raw diagnostics were published.'
+  exit 1
+fi
+terraform show -json "$scratch/plan" 2>"$scratch/show.log" |
+  python3 ../scripts/guard-honeycomb-plan.py summary --expect-create "$expected"
+if ! terraform apply -lock-timeout=5m -input=false -no-color "$scratch/plan" > "$scratch/apply.log" 2>&1; then
+  echo '::error::Honeycomb rollout apply failed. No raw diagnostics were published.'
+  exit 1
+fi
+echo "Honeycomb rollout apply succeeded with $expected expected additions."

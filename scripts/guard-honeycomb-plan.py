@@ -36,7 +36,8 @@ def verify_plan(plan):
             plan.get("errored") is True or plan.get("complete") is not True):
         raise ValueError("Expected complete Terraform JSON plan")
     counts = Counter(create=0, update=0, delete=0, replace=0, other=0, unrelated=0, state_only=0, drift=0)
-    if plan.get("deferred_changes") or plan.get("action_invocations"):
+    if (plan.get("deferred_changes") or plan.get("action_invocations") or
+            any(v.get("actions") != ["no-op"] for v in plan.get("output_changes", {}).values())):
         counts["other"] += 1
     for drift in plan.get("resource_drift", []):
         if drift.get("mode") == "managed" and drift["change"]["actions"] != ["no-op"]:
@@ -70,6 +71,7 @@ def verify_plan(plan):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("paths", "summary"))
+    parser.add_argument("--expect-create", type=int)
     args = parser.parse_args()
     try:
         if args.mode == "paths":
@@ -77,7 +79,7 @@ def main():
         else:
             counts, accepted = verify_plan(json.load(sys.stdin))
             print(json.dumps(dict(counts), sort_keys=True))
-            if not accepted:
+            if not accepted or (args.expect_create is not None and counts["create"] != args.expect_create):
                 parser.exit(2, "Unreviewed changes present. No raw plan was published.\n")
     except (ValueError, KeyError, TypeError):
         parser.exit(2, "Invalid or out-of-scope plan input. No raw details were published.\n")

@@ -1,5 +1,8 @@
 import importlib.util
 from pathlib import Path
+import json
+from subprocess import run
+import sys
 import unittest
 
 spec = importlib.util.spec_from_file_location("guard", Path(__file__).with_name("guard-honeycomb-plan.py"))
@@ -47,6 +50,21 @@ class GuardTests(unittest.TestCase):
         value["complete"] = False
         with self.assertRaises(ValueError):
             guard.verify_plan(value)
+
+    def test_exact_create_count_and_output_drift(self):
+        value = plan(["create"])
+        for expected, rc in ((1, 0), (0, 2), (7, 2)):
+            result = run(
+                [sys.executable, spec.origin, "summary", "--expect-create", str(expected)],
+                input=json.dumps(value), text=True, capture_output=True, check=False,
+            )
+            self.assertEqual(result.returncode, rc)
+            self.assertEqual(json.loads(result.stdout)["create"], 1)
+        value["output_changes"] = {"private_example": {"actions": ["update"], "after": "not for logs"}}
+        result = run([sys.executable, spec.origin, "summary"], input=json.dumps(value),
+                     text=True, capture_output=True, check=False)
+        self.assertEqual(result.returncode, 2)
+        self.assertNotIn("not for logs", result.stdout + result.stderr)
 
 
 if __name__ == "__main__":
