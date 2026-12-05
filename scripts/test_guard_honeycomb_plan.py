@@ -79,6 +79,25 @@ class GuardTests(unittest.TestCase):
         drift["change"]["importing"] = {"id": "test"}
         self.assertFalse(guard.verify_plan(value, preview=True, preview_retry=True)[1])
 
+    def test_preview_resume_only_creates_missing_resources(self):
+        ordered = sorted(guard.PREVIEW_CREATES)
+        state = plan(["create"])
+        state["resource_changes"] = [
+            plan(["create"], address)["resource_changes"][0] for address in ordered[1:]
+        ]
+        self.assertFalse(guard.verify_plan(state, preview=True, preview_retry=True, preview_resume=True)[1])
+        prior = {"id": "test-existing"}
+        done = plan(["no-op"], ordered[0], before=prior, after=prior)["resource_changes"][0]
+        state["resource_changes"].append(done)
+        counts, accepted = guard.verify_plan(state, preview=True, preview_retry=True, preview_resume=True)
+        self.assertTrue(accepted)
+        self.assertEqual((counts["create"], counts["preview_already_in_state"]), (4, 1))
+        state["resource_changes"].append(plan(["create"], ordered[0])["resource_changes"][0])
+        self.assertFalse(guard.verify_plan(state, preview=True, preview_retry=True, preview_resume=True)[1])
+        state["resource_changes"].pop()
+        done["change"]["after"] = {"id": "different"}
+        self.assertFalse(guard.verify_plan(state, preview=True, preview_retry=True, preview_resume=True)[1])
+
     def test_allowed_additive_paths_only(self):
         guard.verify_paths(["A\thoneycomb/ci_diagnostics.tf\n"])
         for entry in ("M\thoneycomb/terraform.tf", "A\t.github/workflows/action.yml", "A\toffscope.txt"):
