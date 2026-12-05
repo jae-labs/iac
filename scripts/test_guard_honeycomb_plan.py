@@ -1,5 +1,8 @@
 import importlib.util
 from pathlib import Path
+import json
+from subprocess import run
+import sys
 import unittest
 
 spec = importlib.util.spec_from_file_location("guard", Path(__file__).with_name("guard-honeycomb-plan.py"))
@@ -14,6 +17,19 @@ def plan(actions, address="honeycombio_flexible_board.ci_diagnostics", **options
 
 
 class GuardTests(unittest.TestCase):
+    def test_recovery_allows_at_most_two_refresh_only_updates(self):
+        for drift_actions, allowed in (([["update"], ["update"]], True),
+                                       ([["delete"]], False),
+                                       ([["update"]] * 3, False)):
+            candidate = plan(["create"])
+            candidate["resource_drift"] = [
+                {"mode": "managed", "change": {"actions": actions}} for actions in drift_actions
+            ]
+            self.assertFalse(guard.verify_plan(candidate)[1])
+            self.assertEqual(allowed, guard.verify_plan(candidate, allow_update_drift=True)[1])
+        candidate = plan(["update"])
+        self.assertFalse(guard.verify_plan(candidate, allow_update_drift=True)[1])
+
     def test_allowed_additive_paths_only(self):
         guard.verify_paths(["A\thoneycomb/ci_diagnostics.tf\n"])
         for entry in ("M\thoneycomb/terraform.tf", "A\t.github/workflows/action.yml", "A\toffscope.txt"):
@@ -47,6 +63,21 @@ class GuardTests(unittest.TestCase):
         value["complete"] = False
         with self.assertRaises(ValueError):
             guard.verify_plan(value)
+
+    def test_exact_create_count_and_output_drift(self):
+        value = plan(["create"])
+        for expected, rc in ((1, 0), (0, 2), (7, 2)):
+            result = run(
+                [sys.executable, spec.origin, "summary", "--expect-create", str(expected)],
+                input=json.dumps(value), text=True, capture_output=True, check=False,
+            )
+            self.assertEqual(result.returncode, rc)
+            self.assertEqual(json.loads(result.stdout)["create"], 1)
+        value["output_changes"] = {"private_example": {"actions": ["update"], "after": "not for logs"}}
+        result = run([sys.executable, spec.origin, "summary"], input=json.dumps(value),
+                     text=True, capture_output=True, check=False)
+        self.assertEqual(result.returncode, 2)
+        self.assertNotIn("not for logs", result.stdout + result.stderr)
 
 
 if __name__ == "__main__":
