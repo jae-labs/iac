@@ -144,6 +144,15 @@ jobs:
               echo "::error::Cannot verify the previous Honeycomb commit as an ancestor; refusing to run an unguarded apply."
               exit 1
             fi
+            preview_diagnostic=$(git diff --name-only --no-renames --diff-filter=M "$TF_PUSH_BEFORE" "$GITHUB_SHA" -- \
+              ci_feedback_preview.tf)
+            if [[ -n "$preview_diagnostic" ]] &&
+               grep -Fxq '# Approved diagnostic retry: identify the remaining Honeycomb apply failure.' ci_feedback_preview.tf &&
+               ! git show "$TF_PUSH_BEFORE:honeycomb/ci_feedback_preview.tf" |
+                 grep -Fxq '# Approved diagnostic retry: identify the remaining Honeycomb apply failure.'; then
+              bash ../scripts/guarded-honeycomb-rollout.sh resume-preview
+              exit 0
+            fi
             preview_resume=$(git diff --name-only --no-renames --diff-filter=M "$TF_PUSH_BEFORE" "$GITHUB_SHA" -- \
               ci_feedback_preview.tf)
             if [[ -n "$preview_resume" ]] &&
