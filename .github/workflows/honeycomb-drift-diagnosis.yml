@@ -124,14 +124,26 @@ jobs:
                   with urllib.request.build_opener(NoRedirect()).open(req, timeout=10) as response:
                       return "ok", json.loads(response.read(2_000_000))
               except urllib.error.HTTPError as error:
-                  return {401: "authorization", 403: "authorization", 404: "not_found",
-                          429: "rate_limit"}.get(error.code, "upstream_error"), None
+                  if error.code in (401, 403):
+                      reason = {
+                          "unknown API key - check your credentials": "unknown_key",
+                          "Your team has been denied access to Management APIs, please contact support to be unblocked.": "management_api_denied",
+                      }
+                      try:
+                          body = json.loads(error.read(4096))
+                          message = body.get("error") if isinstance(body, dict) else None
+                          category = reason.get(message, "unspecified") if isinstance(message, str) else "unspecified"
+                      except (OSError, ValueError):
+                          category = "unspecified"
+                      return f"http_{error.code}_{category}", None
+                  return {404: "not_found", 429: "rate_limit"}.get(error.code, "upstream_error"), None
               except (OSError, ValueError):
                   return "request_failed", None
 
           slug = "gha-ci-pr-feedback-preview"
           status, _ = get("/1/datasets/" + slug)
-          remote = {"dataset_status": status}
+          auth_status, _ = get("/1/auth")
+          remote = {"auth_status": auth_status, "dataset_status": status}
           if status == "ok":
               for kind, route, key_name, known in (
                   ("slis", "derived_columns", "alias", {
