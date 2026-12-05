@@ -58,7 +58,7 @@ independently verified at that same cutoff.
 | `ci.pr.feedback` | A mature, verified verdict episode, marked `decisive` if trustworthy by the hard deadline or `blocked` otherwise. Duration is present only for decisive outcomes. |
 | `ci.pr.blocker` | A separately verified current, overdue PR head still without a usable verdict. A reported historical miss alone cannot emit this. |
 
-Use the same canonical cutoff and duration policy when replaying. The preview
+Use the same canonical cutoff, duration policy, and `--scope` when replaying. The preview
 uses stable occurrence IDs, not SHA alone. Stable IDs are not exactly-once
 delivery; a future sender needs a durable sent-event ledger, per-event result
 checking, and an explicit retry policy. Before activation, test webhook

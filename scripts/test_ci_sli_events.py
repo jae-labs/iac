@@ -32,6 +32,10 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(result[1]["ci.feedback.elapsed_ms"], 25125)
         self.assertEqual(result[1]["ci.feedback.state"], "decisive")
         self.assertEqual(result, events.render(value, coverage()))
+        other = events.render(value, coverage(), scope="pilot-v2")
+        self.assertEqual(other[1]["ci.policy.scope"], "pilot-v2")
+        self.assertNotEqual(other[1]["ci.event.id"], result[1]["ci.event.id"])
+        self.assertEqual(other[1]["ci.revision.key"], result[1]["ci.revision.key"])
 
     def test_late_verdict_cannot_overwrite_hard_deadline_miss(self):
         value = report()

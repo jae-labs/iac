@@ -33,7 +33,9 @@ def as_count(value):
     return value
 
 
-def render(report, coverage, blockers=()):
+def render(report, coverage, blockers=(), scope="pilot-v1"):
+    if not isinstance(scope, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,62}", scope):
+        raise ValueError("Set a stable, explicit policy scope")
     cutoff = aware_timestamp(report["as_of"])
     for flag in ("eligibility_complete", "verdicts_complete"):
         if type(report[flag]) is not bool:
@@ -45,6 +47,7 @@ def render(report, coverage, blockers=()):
 
     def put(fields):
         key = fields["ci.event.id"]
+        fields["ci.policy.scope"] = scope
         if key in output and output[key] != fields:
             raise ValueError("Conflicting event identity in report")
         output[key] = fields
@@ -63,7 +66,7 @@ def render(report, coverage, blockers=()):
         complete = complete_source and window["complete"] is True and expected == observed
         put({
             "event.kind": "ci.pr.coverage",
-            "ci.event.id": event_key("coverage", repo, end, report["deadline_seconds"]),
+            "ci.event.id": event_key("coverage", scope, repo, end, report["deadline_seconds"]),
             "ci.repository": repo,
             "ci.coverage.window_end": end,
             "ci.coverage.expected": expected,
@@ -85,10 +88,11 @@ def render(report, coverage, blockers=()):
             raise ValueError("Exact PR and revision occurrence are required")
         fields = {
             "event.kind": "ci.pr.feedback",
-            "ci.event.id": event_key("feedback", repo, row["pr"], row["revision_id"], report["deadline_seconds"]),
+            "ci.event.id": event_key("feedback", scope, repo, row["pr"], row["revision_id"], report["deadline_seconds"]),
             "ci.repository": repo,
             "ci.pr.number": row["pr"],
             "ci.revision.id": row["revision_id"],
+            "ci.revision.key": event_key(repo, row["pr"], row["revision_id"]),
             "ci.head.sha": row["head_sha"],
             "ci.feedback.deadline_at": row["deadline_at"],
             "ci.feedback.hard_deadline_seconds": report["deadline_seconds"],
@@ -116,10 +120,11 @@ def render(report, coverage, blockers=()):
             continue
         put({
             "event.kind": "ci.pr.blocker",
-            "ci.event.id": event_key("blocker", *key, observed),
+            "ci.event.id": event_key("blocker", scope, *key, observed),
             "ci.repository": repo,
             "ci.pr.number": row["pr"],
             "ci.revision.id": row["revision_id"],
+            "ci.revision.key": event_key(repo, row["pr"], row["revision_id"]),
             "ci.head.sha": row["head_sha"],
             "ci.blocker.active": True,
             "ci.blocker.observed_at": observed,
@@ -132,10 +137,11 @@ def main():
     parser.add_argument("report", type=argparse.FileType("r"))
     parser.add_argument("coverage", type=argparse.FileType("r"))
     parser.add_argument("--blockers", type=argparse.FileType("r"))
+    parser.add_argument("--scope", default="pilot-v1")
     args = parser.parse_args()
     try:
         blockers = json.load(args.blockers) if args.blockers else []
-        events = render(json.load(args.report), json.load(args.coverage), blockers)
+        events = render(json.load(args.report), json.load(args.coverage), blockers, args.scope)
     except (ValueError, KeyError, TypeError, OverflowError) as exc:
         parser.exit(2, f"invalid report or coverage: {exc}\n")
     for event in events:
