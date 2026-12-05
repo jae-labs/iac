@@ -180,8 +180,8 @@ jobs:
           result, payload = get("/1/columns/" + slug)
           remote["source_columns_status"] = result if isinstance(payload, list) or result != "ok" else "unexpected_shape"
           if isinstance(payload, list):
-              present = {entry.get("key") for entry in payload
-                         if isinstance(entry, dict) and isinstance(entry.get("key"), str)}
+              present = {entry.get("key_name") for entry in payload
+                         if isinstance(entry, dict) and isinstance(entry.get("key_name"), str)}
               remote["source_columns_present"] = len(expected_columns & present)
               remote["source_columns_required"] = len(expected_columns)
 
