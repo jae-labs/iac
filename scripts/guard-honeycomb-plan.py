@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Fail closed on an unexpected path or state operation; print counts only."""
+import argparse
+from collections import Counter
+import json
+import sys
+
+ALLOWED_PATHS = {
+    "honeycomb/ci_diagnostics.tf",
+    "honeycomb/ci_feedback.tf",
+}
+ALLOWED_PREFIXES = (
+    "honeycombio_query.ci_diagnostics[",
+    "honeycombio_query_annotation.ci_diagnostics[",
+    "honeycombio_flexible_board.ci_diagnostics",
+    "honeycombio_dataset.ci_pr_feedback",
+    "honeycombio_derived_column.ci_feedback_",
+    "honeycombio_query.ci_feedback[",
+    "honeycombio_query_annotation.ci_feedback[",
+    "honeycombio_flexible_board.ci_feedback",
+    "honeycombio_slo.ci_feedback_",
+    "honeycombio_burn_alert.ci_feedback_",
+    "honeycombio_trigger.ci_feedback_",
+)
+
+
+def verify_paths(lines):
+    changes = {line.strip("\n") for line in lines if line.strip()}
+    if not changes or changes - {f"A\t{path}" for path in ALLOWED_PATHS}:
+        raise ValueError("Only known additive Honeycomb observability files are allowed")
+
+
+def verify_plan(plan):
+    if (str(plan.get("format_version", "")).split(".")[0] != "1" or
+            plan.get("errored") is True or plan.get("complete") is not True):
+        raise ValueError("Expected complete Terraform JSON plan")
+    counts = Counter(create=0, update=0, delete=0, replace=0, other=0, unrelated=0, state_only=0, drift=0)
+    if plan.get("deferred_changes") or plan.get("action_invocations"):
+        counts["other"] += 1
+    for drift in plan.get("resource_drift", []):
+        if drift.get("mode") == "managed" and drift["change"]["actions"] != ["no-op"]:
+            counts["drift"] += 1
+    for entry in plan.get("resource_changes", []):
+        if entry.get("mode") != "managed":
+            continue
+        change = entry["change"]
+        actions = change["actions"]
+        if change.get("importing") or entry.get("previous_address"):
+            counts["state_only"] += 1
+        if actions == ["no-op"]:
+            continue
+        if actions == ["create"]:
+            counts["create"] += 1
+        elif actions == ["update"]:
+            counts["update"] += 1
+        elif actions == ["delete"]:
+            counts["delete"] += 1
+        elif set(actions) == {"create", "delete"}:
+            counts["replace"] += 1
+        else:
+            counts["other"] += 1
+        if not entry["address"].startswith(ALLOWED_PREFIXES):
+            counts["unrelated"] += 1
+    # This pilot is additive. In-place changes and existing drift also require
+    # independent review, rather than a green result from a counts-only view.
+    return counts, not any(count for key, count in counts.items() if key != "create")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("paths", "summary"))
+    args = parser.parse_args()
+    try:
+        if args.mode == "paths":
+            verify_paths(sys.stdin)
+        else:
+            counts, accepted = verify_plan(json.load(sys.stdin))
+            print(json.dumps(dict(counts), sort_keys=True))
+            if not accepted:
+                parser.exit(2, "Unreviewed changes present. No raw plan was published.\n")
+    except (ValueError, KeyError, TypeError):
+        parser.exit(2, "Invalid or out-of-scope plan input. No raw details were published.\n")
+
+
+if __name__ == "__main__":
+    main()
