@@ -82,6 +82,18 @@ jobs:
               except (OSError, ValueError, subprocess.TimeoutExpired):
                   return {"status": "client_failed"}
 
+          from urllib.parse import urlsplit
+          dsn = os.environ.get("PG_CONN_STR", "")
+          try:
+              if dsn.startswith(("postgres://", "postgresql://")):
+                  pool_hint = urlsplit(dsn).port == 6543
+              else:
+                  import re
+                  pool_hint = re.search(r"(?:^|\s)port\s*=\s*'?6543'?(?=\s|$)", dsn) is not None
+          except ValueError:
+              pool_hint = None
+          print(json.dumps({"backend_route": {"transaction_pooler_port_hint": pool_hint}}))
+
           backend = pg("""
             SELECT json_build_object(
               'replica', pg_is_in_recovery(),
@@ -197,7 +209,23 @@ jobs:
             exit 1
           fi
           if ! terraform -chdir=honeycomb state list > "$scratch/state.txt" 2> "$scratch/state.log"; then
-            echo '::error::Could not read the Terraform state inventory; raw output withheld.'
+            category=unclassified
+            if grep -Eiq 'no state file was found|state snapshot was not found' "$scratch/state.log"; then
+              category=state_not_found
+            elif grep -Eiq 'prepared statement|unsupported startup parameter|transaction pool' "$scratch/state.log"; then
+              category=pool_or_protocol
+            elif grep -Eiq 'state lock|advisory lock' "$scratch/state.log"; then
+              category=state_lock
+            elif grep -Eiq 'permission denied|read.only transaction|authentication failed' "$scratch/state.log"; then
+              category=database_access
+            elif grep -Eiq 'incompatible|unsupported (state|format)|failed to (parse|decode)|invalid character|invalid state' "$scratch/state.log"; then
+              category=state_format
+            elif grep -Eiq 'connection refused|connection reset|unexpected EOF|timeout|certificate' "$scratch/state.log"; then
+              category=database_connection
+            elif grep -Eiq 'failed to load state|error loading state|failed to read state' "$scratch/state.log"; then
+              category=state_read
+            fi
+            printf '::error::Terraform state inventory failed (%s); raw output withheld.\n' "$category"
             exit 1
           fi
           python3 - "$scratch/state.txt" <<'PY'
