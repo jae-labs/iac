@@ -144,6 +144,15 @@ jobs:
               echo "::error::Cannot verify the previous Honeycomb commit as an ancestor; refusing to run an unguarded apply."
               exit 1
             fi
+            preview_retry=$(git diff --name-only --no-renames --diff-filter=M "$TF_PUSH_BEFORE" "$GITHUB_SHA" -- \
+              ci_feedback_preview.tf)
+            if [[ -n "$preview_retry" ]] &&
+               grep -Fxq '# Approved retry: at most one refresh-only update with unchanged identity.' ci_feedback_preview.tf &&
+               ! git show "$TF_PUSH_BEFORE:honeycomb/ci_feedback_preview.tf" |
+                 grep -Fxq '# Approved retry: at most one refresh-only update with unchanged identity.'; then
+              bash ../scripts/guarded-honeycomb-rollout.sh 5 --preview --preview-retry
+              exit 0
+            fi
             preview_added=$(git diff --name-only --no-renames --diff-filter=A "$TF_PUSH_BEFORE" "$GITHUB_SHA" -- \
               ci_feedback_preview.tf)
             if [[ -n "$preview_added" ]]; then

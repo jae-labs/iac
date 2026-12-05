@@ -42,7 +42,23 @@ class IncompletePlan(ValueError):
     """Terraform did not provide a complete, supported, error-free plan."""
 
 
-def verify_plan(plan, allow_update_drift=False, preview=False):
+def is_preview_refresh_update(entry):
+    change = entry["change"]
+    before, after = change.get("before"), change.get("after")
+    return (
+        entry.get("provider_name") == "registry.terraform.io/honeycombio/honeycombio"
+        and isinstance(entry.get("address"), str)
+        and entry["address"] not in PREVIEW_CREATES
+        and change["actions"] == ["update"]
+        and not entry.get("previous_address")
+        and not change.get("importing")
+        and isinstance(before, dict) and isinstance(after, dict)
+        and isinstance(before.get("id"), str) and bool(before["id"])
+        and before["id"] == after.get("id")
+    )
+
+
+def verify_plan(plan, allow_update_drift=False, preview=False, preview_retry=False):
     if (str(plan.get("format_version", "")).split(".")[0] != "1" or
             plan.get("errored") is True or plan.get("complete") is not True):
         raise IncompletePlan
@@ -53,6 +69,8 @@ def verify_plan(plan, allow_update_drift=False, preview=False):
     for drift in plan.get("resource_drift", []):
         if drift.get("mode") == "managed" and drift["change"]["actions"] != ["no-op"]:
             counts["drift"] += 1
+            if preview_retry and not is_preview_refresh_update(drift):
+                counts["other"] += 1
             if allow_update_drift and (drift["change"]["actions"] != ["update"] or
                                        drift["change"].get("importing") or drift.get("previous_address")):
                 counts["other"] += 1
@@ -86,7 +104,8 @@ def verify_plan(plan, allow_update_drift=False, preview=False):
     counts_are_safe = not any(count for key, count in counts.items() if key not in {"create", "drift"})
     if preview:
         counts_are_safe = counts_are_safe and Counter(created) == Counter(PREVIEW_CREATES)
-    return counts, counts_are_safe and counts["drift"] <= (2 if allow_update_drift else 0)
+    drift_limit = 1 if preview_retry else (2 if allow_update_drift else 0)
+    return counts, counts_are_safe and counts["drift"] <= drift_limit
 
 
 def main():
@@ -95,7 +114,10 @@ def main():
     parser.add_argument("--expect-create", type=int)
     parser.add_argument("--allow-update-drift", action="store_true")
     parser.add_argument("--preview", action="store_true")
+    parser.add_argument("--preview-retry", action="store_true")
     args = parser.parse_args()
+    if args.preview_retry and not args.preview:
+        parser.error("The refresh-only retry requires the five-addition preview guard.")
     if args.preview and (args.mode != "summary" or args.expect_create != 5 or args.allow_update_drift):
         parser.error("The preview rollout accepts only the exact five expected additions and no drift.")
     if args.allow_update_drift and (args.mode != "summary" or args.expect_create != 7):
@@ -105,7 +127,7 @@ def main():
             verify_paths(sys.stdin)
         else:
             counts, accepted = verify_plan(json.load(sys.stdin), allow_update_drift=args.allow_update_drift,
-                                           preview=args.preview)
+                                           preview=args.preview, preview_retry=args.preview_retry)
             print(json.dumps(dict(counts), sort_keys=True))
             if not accepted or (args.expect_create is not None and counts["create"] != args.expect_create):
                 parser.exit(2, "Unreviewed changes present. No raw plan was published.\n")

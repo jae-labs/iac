@@ -1,3 +1,4 @@
+# Approved retry: at most one refresh-only update with unchanged identity.
 # Provisional CI feedback objectives. Never interpret an empty or unreconciled
 # dataset as a healthy error budget. No alerts are attached to this rollout.
 locals {
