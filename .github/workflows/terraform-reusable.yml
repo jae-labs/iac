@@ -88,9 +88,19 @@ jobs:
           fetch-depth: ${{ inputs.module-path == 'honeycomb' && '0' || '1' }}
           persist-credentials: false
 
+      - name: Read pinned Honeycomb Terraform version
+        id: honeycomb-terraform
+        if: inputs.module-path == 'honeycomb'
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          version=$(cat .terraform-version)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # ratchet:hashicorp/setup-terraform@v4.0.1
         with:
-          terraform_version: "~> 1.5"
+          terraform_version: ${{ inputs.module-path == 'honeycomb' && steps.honeycomb-terraform.outputs.version || '~> 1.5' }}
           terraform_wrapper: ${{ inputs.module-path != 'honeycomb' }}
 
       - name: OCI private key
@@ -135,10 +145,11 @@ jobs:
               exit 1
             fi
             added=$(git diff --name-only --no-renames --diff-filter=A "$TF_PUSH_BEFORE" "$GITHUB_SHA" -- \
-              ci_diagnostics.tf ci_feedback.tf)
+              ci_diagnostics.tf ci_feedback.tf ci_diagnostics_rollout_retry.tf)
             if [[ -n "$added" ]]; then
               expected=0
-              if grep -Fxq 'honeycomb/ci_diagnostics.tf' <<< "$added"; then
+              if grep -Fxq 'honeycomb/ci_diagnostics.tf' <<< "$added" ||
+                 grep -Fxq 'honeycomb/ci_diagnostics_rollout_retry.tf' <<< "$added"; then
                 expected=7
               fi
               bash ../scripts/guarded-honeycomb-rollout.sh "$expected"

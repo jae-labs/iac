@@ -10,8 +10,11 @@ if ! terraform plan -lock-timeout=5m -input=false -no-color -out="$scratch/plan"
   echo '::error::Honeycomb rollout plan failed. No raw diagnostics were published.'
   exit 1
 fi
-terraform show -json "$scratch/plan" 2>"$scratch/show.log" |
-  python3 ../scripts/guard-honeycomb-plan.py summary --expect-create "$expected"
+if ! terraform show -json "$scratch/plan" > "$scratch/plan.json" 2>"$scratch/show.log"; then
+  echo '::error::Terraform could not export the saved Honeycomb plan as JSON. No raw diagnostics were published.'
+  exit 1
+fi
+python3 ../scripts/guard-honeycomb-plan.py summary --expect-create "$expected" < "$scratch/plan.json"
 if ! terraform apply -lock-timeout=5m -input=false -no-color "$scratch/plan" > "$scratch/apply.log" 2>&1; then
   echo '::error::Honeycomb rollout apply failed. No raw diagnostics were published.'
   exit 1
