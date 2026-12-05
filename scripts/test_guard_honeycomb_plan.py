@@ -98,6 +98,46 @@ class GuardTests(unittest.TestCase):
         done["change"]["after"] = {"id": "different"}
         self.assertFalse(guard.verify_plan(state, preview=True, preview_retry=True, preview_resume=True)[1])
 
+    def test_preview_schema_resume_accepts_only_known_schema_in_existing_dataset(self):
+        opts = dict(preview=True, preview_retry=True, preview_resume=True, preview_schema_resume=True)
+        existing = {"id": "test-existing"}
+        required = guard.PREVIEW_CREATES | guard.PREVIEW_SCHEMA_ADDRESSES.keys()
+        value = plan(["create"])
+        entries = value["resource_changes"] = []
+        for address in sorted(required):
+            if address == guard.PREVIEW_DATASET:
+                entry = plan(["no-op"], address, before=existing, after=existing)["resource_changes"][0]
+            elif address in guard.PREVIEW_SCHEMA_ADDRESSES:
+                name, kind = guard.PREVIEW_SCHEMA_ADDRESSES[address]
+                entry = plan(["create"], address, after={
+                    "name": name, "type": kind, "dataset": guard.PREVIEW_DATASET_SLUG,
+                })["resource_changes"][0]
+                entry["provider_name"] = "registry.terraform.io/honeycombio/honeycombio"
+            else:
+                entry = plan(["create"], address)["resource_changes"][0]
+            entries.append(entry)
+        counts, accepted = guard.verify_plan(value, **opts)
+        self.assertTrue(accepted)
+        self.assertEqual((counts["create"], counts["preview_already_in_state"]), (10, 1))
+        self.assertFalse(guard.verify_plan(value, preview=True, preview_retry=True, preview_resume=True)[1])
+        column = next(e for e in entries if e["address"] in guard.PREVIEW_SCHEMA_ADDRESSES)
+        for key in ("dataset", "name", "type"):
+            after = column["change"]["after"]
+            prior = after[key]
+            after[key] = "unexpected"
+            self.assertFalse(guard.verify_plan(value, **opts)[1])
+            after[key] = prior
+        for action in (["update"], ["delete"], ["delete", "create"]):
+            column["change"]["actions"] = action
+            self.assertFalse(guard.verify_plan(value, **opts)[1])
+        column["change"]["actions"] = ["create"]
+        value["resource_drift"] = [{"mode": "managed", "change": {"actions": ["update"]}}]
+        self.assertFalse(guard.verify_plan(value, **opts)[1])
+        del value["resource_drift"]
+        dataset = next(e for e in entries if e["address"] == guard.PREVIEW_DATASET)
+        dataset["change"]["actions"] = ["create"]
+        self.assertFalse(guard.verify_plan(value, **opts)[1])
+
     def test_allowed_additive_paths_only(self):
         guard.verify_paths(["A\thoneycomb/ci_diagnostics.tf\n"])
         for entry in ("M\thoneycomb/terraform.tf", "A\t.github/workflows/action.yml", "A\toffscope.txt"):
