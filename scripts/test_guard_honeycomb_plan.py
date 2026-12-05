@@ -17,6 +17,19 @@ def plan(actions, address="honeycombio_flexible_board.ci_diagnostics", **options
 
 
 class GuardTests(unittest.TestCase):
+    def test_recovery_allows_at_most_two_refresh_only_updates(self):
+        for drift_actions, allowed in (([["update"], ["update"]], True),
+                                       ([["delete"]], False),
+                                       ([["update"]] * 3, False)):
+            candidate = plan(["create"])
+            candidate["resource_drift"] = [
+                {"mode": "managed", "change": {"actions": actions}} for actions in drift_actions
+            ]
+            self.assertFalse(guard.verify_plan(candidate)[1])
+            self.assertEqual(allowed, guard.verify_plan(candidate, allow_update_drift=True)[1])
+        candidate = plan(["update"])
+        self.assertFalse(guard.verify_plan(candidate, allow_update_drift=True)[1])
+
     def test_allowed_additive_paths_only(self):
         guard.verify_paths(["A\thoneycomb/ci_diagnostics.tf\n"])
         for entry in ("M\thoneycomb/terraform.tf", "A\t.github/workflows/action.yml", "A\toffscope.txt"):

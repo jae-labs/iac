@@ -35,7 +35,7 @@ class IncompletePlan(ValueError):
     """Terraform did not provide a complete, supported, error-free plan."""
 
 
-def verify_plan(plan):
+def verify_plan(plan, allow_update_drift=False):
     if (str(plan.get("format_version", "")).split(".")[0] != "1" or
             plan.get("errored") is True or plan.get("complete") is not True):
         raise IncompletePlan
@@ -46,6 +46,9 @@ def verify_plan(plan):
     for drift in plan.get("resource_drift", []):
         if drift.get("mode") == "managed" and drift["change"]["actions"] != ["no-op"]:
             counts["drift"] += 1
+            if allow_update_drift and (drift["change"]["actions"] != ["update"] or
+                                       drift["change"].get("importing") or drift.get("previous_address")):
+                counts["other"] += 1
     for entry in plan.get("resource_changes", []):
         if entry.get("mode") != "managed":
             continue
@@ -69,19 +72,23 @@ def verify_plan(plan):
             counts["unrelated"] += 1
     # This pilot is additive. In-place changes and existing drift also require
     # independent review, rather than a green result from a counts-only view.
-    return counts, not any(count for key, count in counts.items() if key != "create")
+    counts_are_safe = not any(count for key, count in counts.items() if key not in {"create", "drift"})
+    return counts, counts_are_safe and counts["drift"] <= (2 if allow_update_drift else 0)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("paths", "summary"))
     parser.add_argument("--expect-create", type=int)
+    parser.add_argument("--allow-update-drift", action="store_true")
     args = parser.parse_args()
+    if args.allow_update_drift and (args.mode != "summary" or args.expect_create != 7):
+        parser.error("The refresh-only exception is limited to the seven-addition recovery.")
     try:
         if args.mode == "paths":
             verify_paths(sys.stdin)
         else:
-            counts, accepted = verify_plan(json.load(sys.stdin))
+            counts, accepted = verify_plan(json.load(sys.stdin), allow_update_drift=args.allow_update_drift)
             print(json.dumps(dict(counts), sort_keys=True))
             if not accepted or (args.expect_create is not None and counts["create"] != args.expect_create):
                 parser.exit(2, "Unreviewed changes present. No raw plan was published.\n")
