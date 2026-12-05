@@ -58,7 +58,7 @@ def is_preview_refresh_update(entry):
     )
 
 
-def verify_plan(plan, allow_update_drift=False, preview=False, preview_retry=False):
+def verify_plan(plan, allow_update_drift=False, preview=False, preview_retry=False, preview_resume=False):
     if (str(plan.get("format_version", "")).split(".")[0] != "1" or
             plan.get("errored") is True or plan.get("complete") is not True):
         raise IncompletePlan
@@ -75,6 +75,7 @@ def verify_plan(plan, allow_update_drift=False, preview=False, preview_retry=Fal
                                        drift["change"].get("importing") or drift.get("previous_address")):
                 counts["other"] += 1
     created = []
+    existing_preview = set()
     for entry in plan.get("resource_changes", []):
         if entry.get("mode") != "managed":
             continue
@@ -83,6 +84,11 @@ def verify_plan(plan, allow_update_drift=False, preview=False, preview_retry=Fal
         if change.get("importing") or entry.get("previous_address"):
             counts["state_only"] += 1
         if actions == ["no-op"]:
+            if (preview_resume and entry["address"] in PREVIEW_CREATES and
+                    isinstance(change.get("before"), dict) and
+                    isinstance(change["before"].get("id"), str) and change["before"]["id"] and
+                    change["before"] == change.get("after")):
+                existing_preview.add(entry["address"])
             continue
         if actions == ["create"]:
             counts["create"] += 1
@@ -103,7 +109,10 @@ def verify_plan(plan, allow_update_drift=False, preview=False, preview_retry=Fal
     # independent review, rather than a green result from a counts-only view.
     counts_are_safe = not any(count for key, count in counts.items() if key not in {"create", "drift"})
     if preview:
-        counts_are_safe = counts_are_safe and Counter(created) == Counter(PREVIEW_CREATES)
+        expected = PREVIEW_CREATES - existing_preview if preview_resume else PREVIEW_CREATES
+        counts_are_safe = counts_are_safe and Counter(created) == Counter(expected)
+        if preview_resume:
+            counts["preview_already_in_state"] = len(existing_preview)
     drift_limit = 1 if preview_retry else (2 if allow_update_drift else 0)
     return counts, counts_are_safe and counts["drift"] <= drift_limit
 
@@ -115,10 +124,13 @@ def main():
     parser.add_argument("--allow-update-drift", action="store_true")
     parser.add_argument("--preview", action="store_true")
     parser.add_argument("--preview-retry", action="store_true")
+    parser.add_argument("--preview-resume", action="store_true")
     args = parser.parse_args()
+    if args.preview_resume and (not args.preview_retry or args.expect_create is not None):
+        parser.error("Preview resume uses the exact missing-address guard without a fixed count.")
     if args.preview_retry and not args.preview:
         parser.error("The refresh-only retry requires the five-addition preview guard.")
-    if args.preview and (args.mode != "summary" or args.expect_create != 5 or args.allow_update_drift):
+    if args.preview and (args.mode != "summary" or (not args.preview_resume and args.expect_create != 5) or args.allow_update_drift):
         parser.error("The preview rollout accepts only the exact five expected additions and no drift.")
     if args.allow_update_drift and (args.mode != "summary" or args.expect_create != 7):
         parser.error("The refresh-only exception is limited to the seven-addition recovery.")
@@ -127,7 +139,8 @@ def main():
             verify_paths(sys.stdin)
         else:
             counts, accepted = verify_plan(json.load(sys.stdin), allow_update_drift=args.allow_update_drift,
-                                           preview=args.preview, preview_retry=args.preview_retry)
+                                           preview=args.preview, preview_retry=args.preview_retry,
+                                           preview_resume=args.preview_resume)
             print(json.dumps(dict(counts), sort_keys=True))
             if not accepted or (args.expect_create is not None and counts["create"] != args.expect_create):
                 parser.exit(2, "Unreviewed changes present. No raw plan was published.\n")
