@@ -370,14 +370,120 @@ resource "honeycombio_flexible_board" "ci_feedback_report" {
   }
 }
 
-# Provision separately from the legacy dataset; no telemetry or SLO is routed
-# here until the production collector and parity are independently verified.
+# Keep the stable dataset slug known at plan time during metadata updates.
+# The PR result producer is versioned independently from these readers.
+locals {
+  pr_analytics_dataset    = "pr-analytics"
+  pr_analytics_event_kind = "pr.analytics.ci_result"
+  pr_analytics_scope      = "jae-labs-v1"
+}
+
 resource "honeycombio_dataset" "pr_analytics" {
-  name             = "pr-analytics"
-  description      = "PR Analytics telemetry for JAE Labs. No production readers are bound until GitHub coverage and delivery are verified."
+  name             = local.pr_analytics_dataset
+  description      = "Canonical PR Analytics dataset for JAE Labs. Verify collector delivery and GitHub coverage before interpreting SLO results."
   delete_protected = true
 
   lifecycle {
     prevent_destroy = true
+  }
+}
+
+resource "honeycombio_column" "pr_analytics_result" {
+  depends_on = [honeycombio_dataset.pr_analytics]
+
+  for_each = {
+    "ci.feedback.elapsed_ms"            = "integer"
+    "ci.feedback.hard_deadline_seconds" = "integer"
+    "ci.feedback.state"                 = "string"
+    "ci.feedback.validation_sample"     = "boolean"
+    "ci.policy.scope"                   = "string"
+    "ci.repository"                     = "string"
+    "event.kind"                        = "string"
+  }
+
+  dataset     = local.pr_analytics_dataset
+  name        = each.key
+  type        = each.value
+  description = "Source field for a PR Analytics result event."
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "honeycombio_derived_column" "pr_analytics" {
+  depends_on = [honeycombio_column.pr_analytics_result]
+
+  for_each    = local.ci_feedback_preview_objectives
+  dataset     = local.pr_analytics_dataset
+  alias       = "sli.pr.analytics.${each.key}.v1"
+  description = "True for a trustworthy CI result within ${each.value.deadline_seconds} seconds, false for a verified miss, null for ineligible events."
+
+  expression = trimspace(<<-EOT
+    IF(
+      AND(
+        $event.kind = ${jsonencode(local.pr_analytics_event_kind)},
+        OR(NOT(EXISTS($ci.feedback.validation_sample)), EQUALS($ci.feedback.validation_sample, false)),
+        $ci.policy.scope = ${jsonencode(local.pr_analytics_scope)},
+        $ci.feedback.hard_deadline_seconds = 1200,
+        OR(${local.ci_feedback_preview_repo_checks})
+      ),
+      IF(
+        $ci.feedback.state = "blocked",
+        false,
+        IF(
+          AND(
+            $ci.feedback.state = "decisive",
+            EXISTS($ci.feedback.elapsed_ms),
+            $ci.feedback.elapsed_ms >= 0
+          ),
+          $ci.feedback.elapsed_ms <= ${each.value.deadline_seconds * 1000},
+          null
+        )
+      ),
+      null
+    )
+  EOT
+  )
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "honeycombio_slo" "pr_analytics" {
+  for_each          = local.ci_feedback_preview_objectives
+  name              = each.key == "availability" ? "CI Availability (PR Analytics)" : "CI Speed (PR Analytics)"
+  description       = "Eligible JAE Labs PR revisions with a trustworthy CI result within ${each.value.deadline_seconds} seconds. No events is not a healthy error budget; verify collector delivery and GitHub coverage."
+  datasets          = [local.pr_analytics_dataset]
+  sli               = honeycombio_derived_column.pr_analytics[each.key].alias
+  target_percentage = each.value.target
+  time_period       = 28
+  tags              = { area = "ci", dataset = "pr-analytics" }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "honeycombio_flexible_board" "pr_analytics" {
+  name        = "PR Analytics"
+  description = "PR-level CI objectives on the pr-analytics dataset. Use CI job diagnostics to investigate runner and job behavior."
+
+  panel {
+    type = "text"
+    text_panel {
+      content = "A passing or correctly failing result counts as feedback. Missed deadlines and verified infrastructure blockers count as misses. No Events means there are no eligible results to measure; check collector delivery and GitHub coverage before drawing conclusions."
+    }
+  }
+
+  dynamic "panel" {
+    for_each = honeycombio_slo.pr_analytics
+    content {
+      type = "slo"
+      slo_panel {
+        slo_id = panel.value.id
+      }
+    }
   }
 }
