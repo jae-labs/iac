@@ -9,7 +9,10 @@
 # Provisional CI feedback objectives. Never interpret an empty or unreconciled
 # dataset as a healthy error budget. No alerts are attached to this rollout.
 locals {
-  ci_feedback_preview_scope = "jae-labs-preview-v1"
+  # The provider invalidates its computed slug during dataset updates. Keep
+  # dependent schema resources bound to the existing, immutable dataset slug.
+  ci_feedback_preview_dataset = "gha-ci-pr-feedback-preview"
+  ci_feedback_preview_scope   = "jae-labs-preview-v1"
 
   ci_feedback_preview_repositories = toset([
     "jae-labs/.github",
@@ -46,7 +49,7 @@ locals {
 }
 
 resource "honeycombio_dataset" "ci_feedback_preview" {
-  name             = "gha-ci-pr-feedback-preview"
+  name             = local.ci_feedback_preview_dataset
   description      = "PR Analytics for all 16 JAE Labs repositories. Reconcile event coverage and deduplication against GitHub before interpreting organization-wide results."
   delete_protected = true
 
@@ -56,6 +59,8 @@ resource "honeycombio_dataset" "ci_feedback_preview" {
 }
 
 resource "honeycombio_column" "ci_feedback_preview_source" {
+  depends_on = [honeycombio_dataset.ci_feedback_preview]
+
   for_each = {
     "ci.feedback.elapsed_ms"            = "integer"
     "ci.feedback.hard_deadline_seconds" = "integer"
@@ -65,7 +70,7 @@ resource "honeycombio_column" "ci_feedback_preview_source" {
     "event.kind"                        = "string"
   }
 
-  dataset     = honeycombio_dataset.ci_feedback_preview.slug
+  dataset     = local.ci_feedback_preview_dataset
   name        = each.key
   type        = each.value
   description = "Source field for the provisional CI feedback event contract."
@@ -79,7 +84,7 @@ resource "honeycombio_derived_column" "ci_feedback_preview" {
   depends_on = [honeycombio_column.ci_feedback_preview_source]
 
   for_each    = local.ci_feedback_preview_objectives
-  dataset     = honeycombio_dataset.ci_feedback_preview.slug
+  dataset     = local.ci_feedback_preview_dataset
   alias       = "sli.ci.pr.feedback.${each.key}.preview_v1"
   description = "Provisional. One event per eligible PR revision, with a trustworthy verdict within ${each.value.deadline_seconds} seconds. Reconcile ingestion against GitHub before interpreting the result."
 
@@ -115,7 +120,7 @@ resource "honeycombio_slo" "ci_feedback_preview" {
   for_each          = local.ci_feedback_preview_objectives
   name              = each.key == "availability" ? "CI Availability" : "CI Speed"
   description       = "Eligible PR revisions in the 16 JAE Labs repositories with a trustworthy CI result within ${each.value.deadline_seconds} seconds. Confirm complete, deduplicated coverage against GitHub. No alerts configured."
-  datasets          = [honeycombio_dataset.ci_feedback_preview.slug]
+  datasets          = [local.ci_feedback_preview_dataset]
   sli               = honeycombio_derived_column.ci_feedback_preview[each.key].alias
   target_percentage = each.value.target
   time_period       = 28
