@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 import json
+import re
 import sys
 
 ALLOWED_PATHS = {
@@ -146,6 +147,61 @@ def verify_plan(plan, allow_update_drift=False, preview=False, preview_retry=Fal
     return counts, counts_are_safe and counts["drift"] <= drift_limit
 
 
+def verify_sample_exclusion(plan):
+    """Allow only the reviewed expression change on both existing preview SLIs."""
+    if (str(plan.get("format_version", "")).split(".")[0] != "1"
+            or plan.get("errored") is True or plan.get("complete") is not True):
+        raise IncompletePlan
+    if (plan.get("deferred_changes") or plan.get("action_invocations")
+            or any(v.get("actions") != ["no-op"] for v in plan.get("output_changes", {}).values())
+            or any(e.get("mode") == "managed" and e["change"]["actions"] != ["no-op"]
+                   for e in plan.get("resource_drift", []))):
+        raise ValueError("Unreviewed drift, output, or deferred change")
+    expected = {a for a in PREVIEW_CREATES if a.startswith("honeycombio_derived_column.")}
+    counts = Counter(update=0, create=0, other=0)
+    changed = []
+    for entry in plan.get("resource_changes", []):
+        change = entry["change"]
+        address = entry["address"]
+        if change.get("importing") or entry.get("previous_address"):
+            counts["other"] += 1
+        if entry.get("mode") != "managed":
+            if change["actions"] != ["no-op"]:
+                counts["other"] += 1
+            continue
+        if change["actions"] == ["no-op"]:
+            continue
+        if change["actions"] != ["update"]:
+            counts["other"] += 1
+            continue
+        counts["update"] += 1
+        changed.append(address)
+        before, after = change.get("before"), change.get("after")
+        if (address not in expected
+                or entry.get("provider_name") != "registry.terraform.io/honeycombio/honeycombio"
+                or not isinstance(before, dict) or not isinstance(after, dict)
+                or not before.get("id") or before.get("dataset") != PREVIEW_DATASET_SLUG
+                or any(change.get("after_unknown", {}).values())
+                or {k: v for k, v in before.items() if k != "expression"}
+                != {k: v for k, v in after.items() if k != "expression"}):
+            counts["other"] += 1
+            continue
+        expression = before.get("expression")
+        if not isinstance(expression, str):
+            counts["other"] += 1
+            continue
+        anchor = r'(?m)^([ \t]*)\$event\.kind = "ci\.pr\.feedback",\n'
+        matches = list(re.finditer(anchor, expression))
+        if len(matches) != 1 or "$ci.feedback.validation_sample" in expression:
+            counts["other"] += 1
+            continue
+        match = matches[0]
+        insertion = match.group(1) + "OR(NOT(EXISTS($ci.feedback.validation_sample)), EQUALS($ci.feedback.validation_sample, false)),\n"
+        if after.get("expression") != expression[:match.end()] + insertion + expression[match.end():]:
+            counts["other"] += 1
+    return counts, counts["other"] == 0 and Counter(changed) == Counter(expected)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("paths", "summary"))
@@ -155,7 +211,12 @@ def main():
     parser.add_argument("--preview-retry", action="store_true")
     parser.add_argument("--preview-resume", action="store_true")
     parser.add_argument("--preview-schema-resume", action="store_true")
+    parser.add_argument("--exclude-preview-sample", action="store_true")
     args = parser.parse_args()
+    if args.exclude_preview_sample and (args.mode != "summary" or args.expect_create is not None
+            or args.preview or args.preview_retry or args.preview_resume or args.preview_schema_resume
+            or args.allow_update_drift):
+        parser.error("Preview sample exclusion is a separate strict mode.")
     if args.preview_schema_resume and not args.preview_resume:
         parser.error("Preview schema mode requires guarded resume.")
     if args.preview_resume and (not args.preview_retry or args.expect_create is not None):
@@ -170,10 +231,14 @@ def main():
         if args.mode == "paths":
             verify_paths(sys.stdin)
         else:
-            counts, accepted = verify_plan(json.load(sys.stdin), allow_update_drift=args.allow_update_drift,
-                                           preview=args.preview, preview_retry=args.preview_retry,
-                                           preview_resume=args.preview_resume,
-                                           preview_schema_resume=args.preview_schema_resume)
+            value = json.load(sys.stdin)
+            if args.exclude_preview_sample:
+                counts, accepted = verify_sample_exclusion(value)
+            else:
+                counts, accepted = verify_plan(value, allow_update_drift=args.allow_update_drift,
+                                               preview=args.preview, preview_retry=args.preview_retry,
+                                               preview_resume=args.preview_resume,
+                                               preview_schema_resume=args.preview_schema_resume)
             print(json.dumps(dict(counts), sort_keys=True))
             if not accepted or (args.expect_create is not None and counts["create"] != args.expect_create):
                 parser.exit(2, "Unreviewed changes present. No raw plan was published.\n")
