@@ -1,10 +1,6 @@
 name: Honeycomb CI ingestion validation
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/honeycomb-ci-ingest-validation.yml"
   workflow_dispatch:
 
 permissions:
@@ -17,7 +13,7 @@ concurrency:
 jobs:
   verify:
     name: Send one real JobPulse CI snapshot
-    if: github.repository == 'jae-labs/terraform' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.actor == 'luiz1361' && github.triggering_actor == 'luiz1361'))
+    if: github.repository == 'jae-labs/terraform' && github.ref == 'refs/heads/main' && github.actor == 'luiz1361' && github.triggering_actor == 'luiz1361'
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 3
