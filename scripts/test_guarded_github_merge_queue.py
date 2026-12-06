@@ -40,6 +40,14 @@ class MergeQueueGuard(unittest.TestCase):
             with self.subTest(plan=plan), self.assertRaises((ValueError, KeyError)):
                 check(plan, [], ['sandbox'])
 
+    def test_refresh_observation_elsewhere_is_not_an_apply_action(self):
+        plan = {'resource_changes': [effect(['create'], after=queue())],
+                'resource_drift': [effect(['update'], 'github_repository.repos["tools"]')]}
+        check(plan, [], ['sandbox'])
+        plan['resource_changes'].append(effect(['update'], 'github_repository.repos["tools"]'))
+        with self.assertRaises(ValueError):
+            check(plan, [], ['sandbox'])
+
     def test_reviewed_retry_allows_exact_create_not_replacement(self):
         check({'resource_changes': [effect(['create'], after=queue())]}, ['sandbox'], ['sandbox'], retry=True)
         with self.assertRaises(ValueError):
