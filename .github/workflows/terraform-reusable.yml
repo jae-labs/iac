@@ -144,6 +144,15 @@ jobs:
               echo "::error::Cannot verify the previous Honeycomb commit as an ancestor; refusing to run an unguarded apply."
               exit 1
             fi
+            preview_sample_inspection=$(git diff --name-only --no-renames --diff-filter=M "$TF_PUSH_BEFORE" "$GITHUB_SHA" -- \
+              ci_feedback_preview.tf)
+            if [[ -n "$preview_sample_inspection" ]] &&
+               grep -Fxq '# Reviewed read-only guard diagnosis: classify refreshes without applying.' ci_feedback_preview.tf &&
+               ! git show "$TF_PUSH_BEFORE:honeycomb/ci_feedback_preview.tf" |
+                 grep -Fxq '# Reviewed read-only guard diagnosis: classify refreshes without applying.'; then
+              bash ../scripts/guarded-honeycomb-rollout.sh diagnose-preview-sample
+              exit 0
+            fi
             preview_sample_metadata=$(git diff --name-only --no-renames --diff-filter=M "$TF_PUSH_BEFORE" "$GITHUB_SHA" -- \
               ci_feedback_preview.tf)
             if [[ -n "$preview_sample_metadata" ]] &&

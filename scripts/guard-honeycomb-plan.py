@@ -230,6 +230,38 @@ def verify_sample_exclusion(plan):
     return counts, counts["other"] == 0 and Counter(changed) == Counter(expected)
 
 
+def summarize_sample_drift(plan):
+    """Emit only fixed counters; the caller must never apply this plan."""
+    summary = Counter()
+    fields = {"last_written_at", "updated_at", "created_at", "hidden",
+              "name", "dataset", "type", "description", "id", "slug",
+              "delete_protected", "expression", "tags", "target_percentage"}
+    for entry in plan.get("resource_drift", []):
+        change = entry["change"]
+        if entry.get("mode") != "managed" or change["actions"] == ["no-op"]:
+            continue
+        address = entry.get("address", "")
+        if address in PREVIEW_SCHEMA_ADDRESSES:
+            kind = "source_column"
+        elif address == PREVIEW_DATASET:
+            kind = "preview_dataset"
+        elif address in PREVIEW_CREATES:
+            kind = "preview_other"
+        else:
+            kind = "unrelated"
+        summary[kind] += 1
+        before, after = change.get("before"), change.get("after")
+        if change["actions"] != ["update"] or not isinstance(before, dict) or not isinstance(after, dict):
+            summary[kind + "_non_update"] += 1
+            continue
+        for field in before.keys() | after.keys():
+            if before.get(field) != after.get(field):
+                summary[kind + "_" + (field if field in fields else "other_field")] += 1
+    counts, matches = verify_sample_exclusion(dict(plan, resource_drift=[]))
+    return {"guard_diagnosis": dict(summary), "non_drift_guard_other": counts["other"],
+            "identity_and_expressions_match_without_drift": matches}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("paths", "summary"))
@@ -240,7 +272,12 @@ def main():
     parser.add_argument("--preview-resume", action="store_true")
     parser.add_argument("--preview-schema-resume", action="store_true")
     parser.add_argument("--exclude-preview-sample", action="store_true")
+    parser.add_argument("--diagnose-preview-sample", action="store_true")
     args = parser.parse_args()
+    if args.diagnose_preview_sample and (args.mode != "summary" or args.expect_create is not None
+            or args.preview or args.preview_retry or args.preview_resume or args.preview_schema_resume
+            or args.allow_update_drift or args.exclude_preview_sample):
+        parser.error("Preview sample diagnosis is a separate read-only mode.")
     if args.exclude_preview_sample and (args.mode != "summary" or args.expect_create is not None
             or args.preview or args.preview_retry or args.preview_resume or args.preview_schema_resume
             or args.allow_update_drift):
@@ -260,6 +297,9 @@ def main():
             verify_paths(sys.stdin)
         else:
             value = json.load(sys.stdin)
+            if args.diagnose_preview_sample:
+                print(json.dumps(summarize_sample_drift(value), sort_keys=True))
+                return
             if args.exclude_preview_sample:
                 counts, accepted = verify_sample_exclusion(value)
             else:
