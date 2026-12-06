@@ -158,12 +158,35 @@ def verify_sample_exclusion(plan):
     expected = {a for a in PREVIEW_CREATES if a.startswith("honeycombio_derived_column.")}
     counts = Counter(update=0, create=0, other=0, source_write_refresh=0)
     metadata_fields = {"last_written_at", "updated_at"}
+    datasets = {
+        PREVIEW_DATASET: PREVIEW_DATASET_SLUG,
+        'honeycombio_dataset.datasets["gha-builds"]': "gha-builds",
+    }
     for entry in plan.get("resource_drift", []):
         change = entry["change"]
         if entry.get("mode") != "managed" or change["actions"] == ["no-op"]:
             continue
-        field = PREVIEW_SCHEMA_ADDRESSES.get(entry.get("address"))
+        address = entry.get("address")
+        field = PREVIEW_SCHEMA_ADDRESSES.get(address)
         before, after = change.get("before"), change.get("after")
+        if address in datasets:
+            # Telemetry advances this server-maintained timestamp, even in this CI run.
+            slug = datasets[address]
+            if (entry.get("provider_name") == "registry.terraform.io/honeycombio/honeycombio"
+                    and change["actions"] == ["update"] and not change.get("importing")
+                    and not entry.get("previous_address")
+                    and isinstance(before, dict) and isinstance(after, dict)
+                    and isinstance(before.get("id"), str) and before["id"]
+                    and before.get("slug") == slug and before.get("name") == slug
+                    and isinstance(after.get("last_written_at"), str) and after["last_written_at"]
+                    and before.get("last_written_at") != after["last_written_at"]
+                    and {k: v for k, v in before.items() if k != "last_written_at"}
+                    == {k: v for k, v in after.items() if k != "last_written_at"}):
+                counts["dataset_write_refresh"] += 1
+            else:
+                counts["other"] += 1
+                counts["rejected_refresh"] += 1
+            continue
         # Ingestion can advance last_written_at on these six existing columns.
         # This is refresh-only; any managed update is still rejected below.
         if (field is None or entry.get("provider_name") != "registry.terraform.io/honeycombio/honeycombio"

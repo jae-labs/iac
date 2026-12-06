@@ -161,6 +161,18 @@ class GuardTests(unittest.TestCase):
         self.assertTrue(guard.verify_sample_exclusion(value)[1])
         refresh["change"]["after"]["updated_at"] = "2026-12-05T00:06:53Z"
         self.assertTrue(guard.verify_sample_exclusion(value)[1])
+        for dataset_addr, slug in ((guard.PREVIEW_DATASET, guard.PREVIEW_DATASET_SLUG),
+                                   ('honeycombio_dataset.datasets["gha-builds"]', "gha-builds")):
+            prior = {"id": "test-dataset", "slug": slug, "name": slug}
+            drift = plan(["update"], dataset_addr, before=prior, after=dict(
+                prior, last_written_at="2026-12-05T00:06:53Z",
+            ))["resource_changes"][0]
+            drift["provider_name"] = "registry.terraform.io/honeycombio/honeycombio"
+            value["resource_drift"].append(drift)
+            self.assertTrue(guard.verify_sample_exclusion(value)[1])
+            drift["change"]["after"]["delete_protected"] = False
+            self.assertFalse(guard.verify_sample_exclusion(value)[1])
+            value["resource_drift"].pop()
         refresh["change"]["after"]["description"] = "unreviewed drift"
         self.assertFalse(guard.verify_sample_exclusion(value)[1])
         del value["resource_drift"]
