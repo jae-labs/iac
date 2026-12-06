@@ -267,6 +267,11 @@ jobs:
       - name: Terraform Validate
         run: terraform validate
 
+      - name: Test GitHub merge queue rules (mock provider)
+        if: matrix.module == 'github'
+        timeout-minutes: 2
+        run: terraform test -filter=tests/merge-queue.tftest.hcl -no-color
+
       - name: Set up Honeycomb Buildevents
         id: honeycomb_buildevents
         if: >-
