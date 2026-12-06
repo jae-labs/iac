@@ -23,8 +23,11 @@ The adapter ledger has:
   `head_sha`, `eligible_at`, and optional `superseded_at`.
 - For each row, provide `check_sha` as the exact commit GitHub checks ran
   against, `check_app_id` from the protected branch rule, and optionally
-  `check_name` (default: `Repository checks`). The check SHA may be a synthetic
-  PR merge commit. Never join by branch name or assume head and merge SHA match.
+  `check_name`. Bind one exact name per revision: `Repository checks` for the
+  legacy required check (also the default for historical ledgers), or `CI Gate`
+  once the protected branch requires it. Do not bind both during the compatibility
+  window. The check SHA may be a synthetic PR merge commit. Never join by branch
+  name or assume head and merge SHA match.
 
 This adapter is for repositories with a single required aggregate check. Do
 not use it to score repositories with additional, independent required checks

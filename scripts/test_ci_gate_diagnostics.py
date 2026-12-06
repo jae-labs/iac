@@ -31,6 +31,21 @@ class GateDiagnosticsTests(unittest.TestCase):
         self.assertEqual(result["gap_before_gate_seconds"], 2)
         self.assertEqual(result["direct_dependencies"][0]["longest_steps"], [{"name": "Setup", "seconds": 4}])
 
+    def test_auto_selects_one_gate_with_legacy_fallback(self):
+        prerequisites = [job("A", 0, 40)]
+        legacy = job("Repository checks", 48, 50)
+        canonical = job("CI Gate", 45, 47)
+        for gates, name in [([legacy], "Repository checks"), ([canonical], "CI Gate"), ([canonical, legacy], "CI Gate")]:
+            jobs = prerequisites + gates
+            payload = {"jobs": jobs, "total_count": len(jobs)}
+            self.assertEqual(ci.analyze(payload, None, ["A"])["gate"], name)
+        self.assertEqual(ci.analyze(payload, "Repository checks", ["A"])["gate"], "Repository checks")
+
+    def test_auto_does_not_fall_back_when_ci_gate_was_cancelled(self):
+        jobs = [job("A", 0, 40), job("CI Gate", 45, 47, "cancelled"), job("Repository checks", 48, 50)]
+        with self.assertRaisesRegex(ValueError, "did not execute"):
+            ci.analyze({"jobs": jobs, "total_count": len(jobs)}, None, ["A"])
+
     def test_ties_and_skipped_rehearsal(self):
         jobs = [job("A", 10, 40), job("B", 7, 40), job("C", 41, 41, "skipped"), job("Gate", 45, 50)]
         result = report(jobs, ("A", "B", "C"))

@@ -29,6 +29,8 @@ def analyze(payload, gate_name, dependencies):
             raise ValueError(f"Expected one job named {name!r}; found {len(matches)}.")
         return matches[0]
 
+    if gate_name is None:
+        gate_name = "CI Gate" if any(job["name"] == "CI Gate" for job in jobs) else "Repository checks"
     gate = unique(gate_name)
     gate_start = timestamp(gate.get("started_at"))
     if gate["status"] != "completed" or gate["conclusion"] in ("skipped", "cancelled") or not gate_start:
@@ -78,7 +80,7 @@ def analyze(payload, gate_name, dependencies):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("jobs_json", type=Path)
-    parser.add_argument("--gate", default="Repository checks")
+    parser.add_argument("--gate", help="Exact job name; defaults to CI Gate when present, otherwise Repository checks.")
     parser.add_argument("--dependency", action="append", required=True, help="Direct prerequisite job display name; repeat for each.")
     args = parser.parse_args()
     try:
