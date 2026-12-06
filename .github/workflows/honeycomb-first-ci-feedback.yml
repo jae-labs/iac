@@ -26,6 +26,7 @@ jobs:
     steps:
       - name: Verify the exact GitHub verdict and send it to the preview
         env:
+          PREVIOUS_MAIN_SHA: ${{ github.event.before }}
           GH_TOKEN: ${{ github.token }}
           HONEYCOMB_API_KEY: ${{ secrets.HONEYCOMB_API_KEY }}
         shell: bash
@@ -36,6 +37,7 @@ jobs:
           import hashlib
           import json
           import os
+          import re
           import urllib.error
           import urllib.request
 
@@ -79,6 +81,25 @@ jobs:
               "X-GitHub-Api-Version": "2022-11-28",
           }
           hc_headers = {"X-Honeycomb-Team": key, "Content-Type": "application/json"}
+
+          previous = os.environ.get("PREVIOUS_MAIN_SHA", "")
+          if not re.fullmatch(r"[a-f0-9]{40}", previous) or previous == "0" * 40:
+              stop("One-time publish", "previous protected main commit is not verified")
+          prior_url = (
+              "https://api.github.com/repos/jae-labs/terraform/contents/"
+              ".github/workflows/honeycomb-first-ci-feedback.yml?ref=" + previous
+          )
+          try:
+              with urllib.request.build_opener(NoRedirect()).open(
+                  urllib.request.Request(prior_url, headers=git_headers), timeout=15
+              ):
+                  stop("One-time publish", "workflow already existed on main")
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  stop("One-time publish", "previous workflow presence could not be verified")
+          except OSError:
+              stop("One-time publish", "previous workflow presence could not be verified")
+
 
           branch = read("GitHub protection", base + "/branches/main", git_headers)
           protection = branch.get("protection", {}).get("required_status_checks", {})
