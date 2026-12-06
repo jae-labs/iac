@@ -118,11 +118,11 @@ resource "honeycombio_derived_column" "ci_feedback_preview" {
 
 resource "honeycombio_slo" "ci_feedback_preview" {
   for_each          = local.ci_feedback_preview_objectives
-  name              = each.key == "availability" ? "CI Availability" : "CI Speed"
-  description       = "Eligible PR revisions in the 16 JAE Labs repositories with a trustworthy CI result within ${each.value.deadline_seconds} seconds. Confirm complete, deduplicated coverage against GitHub. No alerts configured."
+  name              = each.key == "availability" ? "CI Availability (Archive)" : "CI Speed (Archive)"
+  description       = "Historical objective on the legacy dataset. Use the PR Analytics board for current objectives. No alerts configured."
   datasets          = [local.ci_feedback_preview_dataset]
   sli               = honeycombio_derived_column.ci_feedback_preview[each.key].alias
   target_percentage = each.value.target
   time_period       = 28
-  tags              = { area = "ci", status = "provisional" }
+  tags              = { area = "ci", status = "archived" }
 }
