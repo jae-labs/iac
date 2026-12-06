@@ -369,3 +369,15 @@ resource "honeycombio_flexible_board" "ci_feedback_report" {
     }
   }
 }
+
+# Provision separately from the legacy dataset; no telemetry or SLO is routed
+# here until the production collector and parity are independently verified.
+resource "honeycombio_dataset" "pr_analytics" {
+  name             = "pr-analytics"
+  description      = "PR Analytics telemetry for JAE Labs. No production readers are bound until GitHub coverage and delivery are verified."
+  delete_protected = true
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
