@@ -159,6 +159,8 @@ class GuardTests(unittest.TestCase):
         refresh["provider_name"] = "registry.terraform.io/honeycombio/honeycombio"
         value["resource_drift"] = [refresh]
         self.assertTrue(guard.verify_sample_exclusion(value)[1])
+        refresh["change"]["after"]["updated_at"] = "2026-12-05T00:06:53Z"
+        self.assertTrue(guard.verify_sample_exclusion(value)[1])
         refresh["change"]["after"]["description"] = "unreviewed drift"
         self.assertFalse(guard.verify_sample_exclusion(value)[1])
         del value["resource_drift"]
@@ -172,6 +174,12 @@ class GuardTests(unittest.TestCase):
         last["change"]["after"]["id"] = "different"
         self.assertFalse(guard.verify_sample_exclusion(value)[1])
         last["change"]["after"]["id"] = last["change"]["before"]["id"]
+        del last["change"]["after"]["id"]
+        last["change"]["after_unknown"] = {"id": True}
+        self.assertTrue(guard.verify_sample_exclusion(value)[1])
+        last["change"]["after_unknown"]["description"] = True
+        self.assertFalse(guard.verify_sample_exclusion(value)[1])
+        del last["change"]["after_unknown"]["description"]
         entries.append(plan(["delete"], "honeycombio_slo.unrelated")["resource_changes"][0])
         self.assertFalse(guard.verify_sample_exclusion(value)[1])
 
