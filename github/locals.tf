@@ -2,7 +2,7 @@ locals {
   org = "jae-labs"
 
   # Repositories opt in only after their standardized CI gate exists on main.
-  required_ci_checks = ["Repository checks"]
+  required_ci_checks = ["Repository checks", "security / New security findings"]
 
   org_settings = {
     name                                                         = "JAE Labs"
