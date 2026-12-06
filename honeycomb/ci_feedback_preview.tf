@@ -1,3 +1,4 @@
+# Reviewed sample exclusion: keep validation events out of preview SLIs.
 # Approved schema retry: declare only the six preview source columns.
 # Approved diagnostic retry: identify the remaining Honeycomb apply failure.
 # Approved resume: reconcile only missing preview resources.
@@ -83,6 +84,7 @@ resource "honeycombio_derived_column" "ci_feedback_preview" {
     IF(
       AND(
         $event.kind = "ci.pr.feedback",
+        OR(NOT(EXISTS($ci.feedback.validation_sample)), EQUALS($ci.feedback.validation_sample, false)),
         $ci.policy.scope = ${jsonencode(local.ci_feedback_preview_scope)},
         $ci.feedback.hard_deadline_seconds = 1200,
         OR(${local.ci_feedback_preview_repo_checks})
