@@ -392,6 +392,7 @@ resource "github_branch_protection" "repos" {
 
 # Roll out only after the target repository's main branch runs CI Gate on
 # both pull_request and merge_group. Sandbox is the first live pilot.
+# Guarded Sandbox queue create retry: 1f38165ef6831a8b61bebf6b3936ead7a9ab502a
 variable "merge_queue_repositories" {
   description = "Public JAE Labs repositories verified and approved for merge queue enrollment."
   type        = set(string)
