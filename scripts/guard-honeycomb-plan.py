@@ -157,6 +157,7 @@ def verify_sample_exclusion(plan):
         raise ValueError("Unreviewed output or deferred change")
     expected = {a for a in PREVIEW_CREATES if a.startswith("honeycombio_derived_column.")}
     counts = Counter(update=0, create=0, other=0, source_write_refresh=0)
+    metadata_fields = {"last_written_at", "updated_at"}
     for entry in plan.get("resource_drift", []):
         change = entry["change"]
         if entry.get("mode") != "managed" or change["actions"] == ["no-op"]:
@@ -168,13 +169,16 @@ def verify_sample_exclusion(plan):
         if (field is None or entry.get("provider_name") != "registry.terraform.io/honeycombio/honeycombio"
                 or change["actions"] != ["update"] or change.get("importing") or entry.get("previous_address")
                 or not isinstance(before, dict) or not isinstance(after, dict)
-                or not before.get("id") or not isinstance(after.get("last_written_at"), str)
-                or not after["last_written_at"] or before.get("last_written_at") == after["last_written_at"]
+                or not before.get("id")
+                or not any(before.get(k) != after.get(k) for k in metadata_fields)
+                or any(not isinstance(after.get(k), str) or not after[k]
+                       for k in metadata_fields if before.get(k) != after.get(k))
                 or (after.get("name"), after.get("type"), after.get("dataset"))
                 != (*field, PREVIEW_DATASET_SLUG)
-                or {k: v for k, v in before.items() if k != "last_written_at"}
-                != {k: v for k, v in after.items() if k != "last_written_at"}):
+                or {k: v for k, v in before.items() if k not in metadata_fields}
+                != {k: v for k, v in after.items() if k not in metadata_fields}):
             counts["other"] += 1
+            counts["rejected_refresh"] += 1
         else:
             counts["source_write_refresh"] += 1
     changed = []
@@ -195,28 +199,34 @@ def verify_sample_exclusion(plan):
         counts["update"] += 1
         changed.append(address)
         before, after = change.get("before"), change.get("after")
+        unknown = {k for k, v in change.get("after_unknown", {}).items() if v}
         if (address not in expected
                 or entry.get("provider_name") != "registry.terraform.io/honeycombio/honeycombio"
                 or not isinstance(before, dict) or not isinstance(after, dict)
                 or not before.get("id") or before.get("dataset") != PREVIEW_DATASET_SLUG
-                or any(change.get("after_unknown", {}).values())
-                or {k: v for k, v in before.items() if k != "expression"}
-                != {k: v for k, v in after.items() if k != "expression"}):
+                or unknown - {"id"}
+                or (after.get("id") != before["id"] and not ("id" in unknown and after.get("id") is None))
+                or {k: v for k, v in before.items() if k not in {"expression", "id"}}
+                != {k: v for k, v in after.items() if k not in {"expression", "id"}}):
             counts["other"] += 1
+            counts["rejected_sli_identity_or_attributes"] += 1
             continue
         expression = before.get("expression")
         if not isinstance(expression, str):
             counts["other"] += 1
+            counts["rejected_sli_expression"] += 1
             continue
         anchor = r'(?m)^([ \t]*)\$event\.kind = "ci\.pr\.feedback",\n'
         matches = list(re.finditer(anchor, expression))
         if len(matches) != 1 or "$ci.feedback.validation_sample" in expression:
             counts["other"] += 1
+            counts["rejected_sli_anchor"] += 1
             continue
         match = matches[0]
         insertion = match.group(1) + "OR(NOT(EXISTS($ci.feedback.validation_sample)), EQUALS($ci.feedback.validation_sample, false)),\n"
         if after.get("expression") != expression[:match.end()] + insertion + expression[match.end():]:
             counts["other"] += 1
+            counts["rejected_sli_expression"] += 1
     return counts, counts["other"] == 0 and Counter(changed) == Counter(expected)
 
 
