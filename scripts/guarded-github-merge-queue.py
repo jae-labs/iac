@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 ADDR = 'github_repository_ruleset.merge_queue["sandbox"]'
-QUEUE_RETRY_MARKER = '# Guarded Sandbox queue create retry: 1f38165ef6831a8b61bebf6b3936ead7a9ab502a'
+QUEUE_RETRY_MARKER = '# Guarded Sandbox queue create retry: 642c0fb9fa403e5276f1c3e1a405d6e12f2a04a4'
 
 
 class GuardRejected(ValueError):
@@ -70,8 +70,17 @@ def verify(plan, before, after, retry=False):
             raise GuardRejected('UNEXPECTED_QUEUE_CHANGE')
         return
     action = ['create'] if after == ['sandbox'] else ['delete']
-    if drift or len(changes) != 1 or changes[0][:2] != (ADDR, action):
-        raise GuardRejected('PLAN_ACTIONS')
+    # Refresh observations do not make provider API writes. Only reject
+    # drift that affects the queue or its own protection/repository identity.
+    guard_addresses = {ADDR, 'github_branch_protection.repos["sandbox"]', 'github_repository.repos["sandbox"]'}
+    if any(address in guard_addresses for address, _, _ in drift):
+        raise GuardRejected('SANDBOX_DRIFT')
+    if len(changes) != 1:
+        raise GuardRejected('PLAN_WRITE_COUNT_' + str(len(changes)))
+    if changes[0][0] != ADDR:
+        raise GuardRejected('PLAN_WRITE_ADDRESS')
+    if changes[0][1] != action:
+        raise GuardRejected('PLAN_WRITE_ACTION')
     value = changes[0][2]['after' if action == ['create'] else 'before']
     if not sandbox_queue(value):
         raise GuardRejected('RULE_SETTINGS')
