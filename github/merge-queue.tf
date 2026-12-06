@@ -19,6 +19,10 @@ locals {
   merge_queue_ci = {
     for name, file in data.github_repository_file.merge_queue_ci : name => yamldecode(file.content)
   }
+  # yamldecode treats the unquoted YAML key on as the boolean true.
+  merge_queue_ci_events = {
+    for name, workflow in local.merge_queue_ci : name => try(workflow["on"], workflow["true"])
+  }
 }
 
 # Add a queue without replacing the protected branch or its required checks.
@@ -64,8 +68,8 @@ resource "github_repository_ruleset" "merge_queue" {
         github_branch_protection.repos[each.key].pattern == "main" &&
         contains(try(local.repos[each.key].branch_protection.required_status_checks, []), "CI Gate") &&
         try(
-          contains(keys(local.merge_queue_ci[each.key]["on"]), "pull_request") &&
-          contains(keys(local.merge_queue_ci[each.key]["on"]), "merge_group") &&
+          contains(keys(local.merge_queue_ci_events[each.key]), "pull_request") &&
+          contains(keys(local.merge_queue_ci_events[each.key]), "merge_group") &&
           anytrue([for job in values(local.merge_queue_ci[each.key].jobs) : try(job.name == "CI Gate", false)]),
           false,
         )

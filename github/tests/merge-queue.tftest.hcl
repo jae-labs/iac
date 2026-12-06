@@ -25,7 +25,7 @@ run "enroll_verified_sandbox" {
     override_during = plan
     values = {
       content = <<-YAML
-        "on":
+        on:
           pull_request:
           merge_group:
             types: [checks_requested]
