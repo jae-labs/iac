@@ -10,8 +10,9 @@ variable "merge_queue_repositories" {
 data "github_repository_file" "merge_queue_ci" {
   for_each = var.merge_queue_repositories
 
-  repository = "${local.org}/${github_repository.repos[each.key].name}"
-  branch     = github_branch_protection.repos[each.key].pattern
+  # Use configured names so Terraform reads the workflow during plan, not after writes.
+  repository = "${local.org}/${each.key}"
+  branch     = try(local.repos[each.key].default_branch, "main")
   file       = ".github/workflows/ci.yml"
 }
 
