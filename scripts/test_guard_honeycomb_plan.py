@@ -138,6 +138,32 @@ class GuardTests(unittest.TestCase):
         dataset["change"]["actions"] = ["create"]
         self.assertFalse(guard.verify_plan(value, **opts)[1])
 
+    def test_preview_sample_exclusion_guards_exact_two_updates(self):
+        old = 'IF(\n  AND(\n    $event.kind = "ci.pr.feedback",\n    true), true)'
+        addition = '    OR(NOT(EXISTS($ci.feedback.validation_sample)), EQUALS($ci.feedback.validation_sample, false)),\n'
+        new = old.replace('    true),', addition + '    true),')
+        value = plan(["update"])
+        entries = value["resource_changes"] = []
+        addresses = [a for a in guard.PREVIEW_CREATES if a.startswith("honeycombio_derived_column.")]
+        for addr in addresses:
+            before = {"id": addr, "dataset": guard.PREVIEW_DATASET_SLUG, "expression": old}
+            entry = plan(["update"], addr, before=before, after=dict(before, expression=new))["resource_changes"][0]
+            entry["provider_name"] = "registry.terraform.io/honeycombio/honeycombio"
+            entries.append(entry)
+        self.assertTrue(guard.verify_sample_exclusion(value)[1])
+        self.assertFalse(guard.verify_plan(value, preview=True)[1])
+        last = entries.pop()
+        self.assertFalse(guard.verify_sample_exclusion(value)[1])
+        entries.append(last)
+        last["change"]["after"]["expression"] = new.replace("true), true", "true), false")
+        self.assertFalse(guard.verify_sample_exclusion(value)[1])
+        last["change"]["after"]["expression"] = new
+        last["change"]["after"]["id"] = "different"
+        self.assertFalse(guard.verify_sample_exclusion(value)[1])
+        last["change"]["after"]["id"] = last["change"]["before"]["id"]
+        entries.append(plan(["delete"], "honeycombio_slo.unrelated")["resource_changes"][0])
+        self.assertFalse(guard.verify_sample_exclusion(value)[1])
+
     def test_allowed_additive_paths_only(self):
         guard.verify_paths(["A\thoneycomb/ci_diagnostics.tf\n"])
         for entry in ("M\thoneycomb/terraform.tf", "A\t.github/workflows/action.yml", "A\toffscope.txt"):
