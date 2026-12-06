@@ -47,7 +47,7 @@ locals {
 
 resource "honeycombio_dataset" "ci_feedback_preview" {
   name             = "gha-ci-pr-feedback-preview"
-  description      = "Provisional feedback for all 16 JAE Labs repos. No production reliability claim until independently reconciled against GitHub."
+  description      = "PR Analytics for all 16 JAE Labs repositories. Reconcile event coverage and deduplication against GitHub before interpreting organization-wide results."
   delete_protected = true
 
   lifecycle {
@@ -114,7 +114,7 @@ resource "honeycombio_derived_column" "ci_feedback_preview" {
 resource "honeycombio_slo" "ci_feedback_preview" {
   for_each          = local.ci_feedback_preview_objectives
   name              = each.key == "availability" ? "CI Availability" : "CI Speed"
-  description       = "PREVIEW: no alerts or reliability guarantees. Includes eligible PR revision events across the 16 JAE Labs repositories; reconcile coverage and deduplication independently against GitHub."
+  description       = "Eligible PR revisions in the 16 JAE Labs repositories with a trustworthy CI result within ${each.value.deadline_seconds} seconds. Confirm complete, deduplicated coverage against GitHub. No alerts configured."
   datasets          = [honeycombio_dataset.ci_feedback_preview.slug]
   sli               = honeycombio_derived_column.ci_feedback_preview[each.key].alias
   target_percentage = each.value.target
