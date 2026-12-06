@@ -1,3 +1,4 @@
+# Reviewed sample exclusion final: accept write timestamps on the two known datasets.
 # Reviewed read-only guard diagnosis: classify refreshes without applying.
 # Reviewed sample exclusion retry: permit only verified provider metadata.
 # Reviewed sample exclusion: keep validation events out of preview SLIs.
