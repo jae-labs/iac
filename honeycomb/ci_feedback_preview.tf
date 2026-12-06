@@ -113,7 +113,7 @@ resource "honeycombio_derived_column" "ci_feedback_preview" {
 
 resource "honeycombio_slo" "ci_feedback_preview" {
   for_each          = local.ci_feedback_preview_objectives
-  name              = "CI PR feedback ${each.key} (provisional)"
+  name              = each.key == "availability" ? "CI Availability (Preview)" : "CI Speed (Preview)"
   description       = "PREVIEW: no alerts or reliability guarantees. Includes eligible PR revision events across the 16 JAE Labs repositories; reconcile coverage and deduplication independently against GitHub."
   datasets          = [honeycombio_dataset.ci_feedback_preview.slug]
   sli               = honeycombio_derived_column.ci_feedback_preview[each.key].alias
