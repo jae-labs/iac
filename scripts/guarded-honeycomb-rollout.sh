@@ -3,7 +3,10 @@
 set -euo pipefail
 expected=${1:?expected create count required}
 shift
-if [[ "$expected" == 'resume-preview-schema' ]]; then
+if [[ "$expected" == 'exclude-preview-sample' ]]; then
+  [[ "$#" == '0' ]]
+  set -- --exclude-preview-sample
+elif [[ "$expected" == 'resume-preview-schema' ]]; then
   [[ "$#" == '0' ]]
   set -- --preview --preview-retry --preview-resume --preview-schema-resume
 elif [[ "$expected" == 'resume-preview' ]]; then
@@ -27,7 +30,7 @@ if ! terraform show -json "$scratch/plan" > "$scratch/plan.json" 2>"$scratch/sho
   echo '::error::Terraform could not export the saved Honeycomb plan as JSON. No raw diagnostics were published.'
   exit 1
 fi
-if [[ "$expected" == 'resume-preview' || "$expected" == 'resume-preview-schema' ]]; then
+if [[ "$expected" == 'resume-preview' || "$expected" == 'resume-preview-schema' || "$expected" == 'exclude-preview-sample' ]]; then
   python3 ../scripts/guard-honeycomb-plan.py summary "$@" < "$scratch/plan.json"
 else
   python3 ../scripts/guard-honeycomb-plan.py summary --expect-create "$expected" "$@" < "$scratch/plan.json"
@@ -85,6 +88,8 @@ if ! terraform apply -lock-timeout=5m -input=false -no-color "$scratch/plan" > "
 fi
 if [[ "$expected" == 'resume-preview' || "$expected" == 'resume-preview-schema' ]]; then
   echo 'Honeycomb preview apply succeeded: all scoped resources reconciled.'
+elif [[ "$expected" == 'exclude-preview-sample' ]]; then
+  echo 'Honeycomb preview sample exclusion succeeded: exactly two SLIs updated.'
 else
   echo "Honeycomb rollout apply succeeded with $expected expected additions."
 fi
