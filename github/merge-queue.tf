@@ -1,9 +1,9 @@
 # Roll out only after the target repository's main branch runs CI Gate on
-# both pull_request and merge_group. This set starts empty by design.
+# both pull_request and merge_group. Sandbox is the first live pilot.
 variable "merge_queue_repositories" {
   description = "Public JAE Labs repositories verified and approved for merge queue enrollment."
   type        = set(string)
-  default     = []
+  default     = ["sandbox"]
   nullable    = false
 }
 
