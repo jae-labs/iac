@@ -1,0 +1,114 @@
+name: Honeycomb sample guard diagnosis
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/honeycomb-sample-filter-diagnosis.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-execution-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    name: Classify guarded sample filter plan privately
+    if: github.repository == 'jae-labs/terraform' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Read pinned Terraform version
+        id: terraform
+        shell: bash
+        run: |
+          version=$(cat .terraform-version)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+        with:
+          terraform_version: ${{ steps.terraform.outputs.version }}
+          terraform_wrapper: false
+      - name: Emit only plan diagnostic categories
+        env:
+          PG_CONN_STR: ${{ secrets.PG_CONN_STR }}
+          HONEYCOMB_API_KEY: ${{ secrets.HONEYCOMB_API_KEY }}
+          PG_SKIP_SCHEMA_CREATION: 'true'
+          PG_SKIP_TABLE_CREATION: 'true'
+          PG_SKIP_INDEX_CREATION: 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          scratch=$(mktemp -d)
+          trap 'rm -rf -- "$scratch"' EXIT
+          terraform -chdir=honeycomb init -lockfile=readonly > "$scratch/init.log" 2>&1 || {
+            echo '::error::Private diagnostic init failed.'
+            exit 1
+          }
+          terraform -chdir=honeycomb plan -lock-timeout=3m -input=false -no-color -out="$scratch/plan" > "$scratch/plan.log" 2>&1 || {
+            echo '::error::Private diagnostic plan failed.'
+            exit 1
+          }
+          terraform -chdir=honeycomb show -json "$scratch/plan" > "$scratch/plan.json" 2> "$scratch/show.log" || {
+            echo '::error::Private diagnostic show failed.'
+            exit 1
+          }
+          python3 - "$scratch/plan.json" 2> "$scratch/classify.log" <<'PY'
+          from collections import Counter
+          import importlib.util
+          import json
+          import sys
+
+          spec = importlib.util.spec_from_file_location("guard", "scripts/guard-honeycomb-plan.py")
+          guard = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(guard)
+          with open(sys.argv[1]) as file:
+              plan = json.load(file)
+
+          summary = Counter()
+          schema_fields = {"last_written_at", "updated_at", "created_at", "hidden",
+                           "name", "dataset", "type", "description", "id"}
+          for entry in plan.get("resource_drift", []):
+              change = entry["change"]
+              if entry.get("mode") != "managed" or change["actions"] == ["no-op"]:
+                  continue
+              if entry.get("address") not in guard.PREVIEW_SCHEMA_ADDRESSES:
+                  summary["non_schema_drift"] += 1
+              before, after = change.get("before"), change.get("after")
+              if not isinstance(before, dict) or not isinstance(after, dict):
+                  summary["non_update_drift"] += 1
+                  continue
+              for field in before.keys() | after.keys():
+                  if before.get(field) != after.get(field):
+                      summary["drift_" + (field if field in schema_fields else "other")] += 1
+
+          expected = {a for a in guard.PREVIEW_CREATES if a.startswith("honeycombio_derived_column.")}
+          for entry in plan.get("resource_changes", []):
+              change = entry["change"]
+              if change["actions"] == ["no-op"]:
+                  continue
+              if entry.get("address") not in expected:
+                  summary["non_sli_change"] += 1
+                  continue
+              before, after = change.get("before"), change.get("after")
+              if not isinstance(before, dict) or not isinstance(after, dict):
+                  summary["non_update_sli"] += 1
+                  continue
+              for key in before.keys() | after.keys():
+                  if before.get(key) != after.get(key):
+                      summary["sli_" + (key if key in {"id", "dataset", "alias", "description", "expression"} else "other")] += 1
+              if any(change.get("after_unknown", {}).values()):
+                  summary["sli_unknown_value"] += 1
+          without_drift = dict(plan, resource_drift=[])
+          counts, accepted = guard.verify_sample_exclusion(without_drift)
+          print(json.dumps({"guard_diagnosis": dict(summary),
+                            "identity_and_expressions_match_without_drift": accepted,
+                            "non_drift_guard_other": counts["other"]}, sort_keys=True))
+          PY
