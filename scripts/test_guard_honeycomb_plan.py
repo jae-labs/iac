@@ -151,6 +151,17 @@ class GuardTests(unittest.TestCase):
             entry["provider_name"] = "registry.terraform.io/honeycombio/honeycombio"
             entries.append(entry)
         self.assertTrue(guard.verify_sample_exclusion(value)[1])
+        column, (name, kind) = next(iter(guard.PREVIEW_SCHEMA_ADDRESSES.items()))
+        metadata = {"id": "test-column", "name": name, "type": kind, "dataset": guard.PREVIEW_DATASET_SLUG}
+        refresh = plan(["update"], column, before=metadata, after=dict(
+            metadata, last_written_at="2026-12-05T00:06:53Z",
+        ))["resource_changes"][0]
+        refresh["provider_name"] = "registry.terraform.io/honeycombio/honeycombio"
+        value["resource_drift"] = [refresh]
+        self.assertTrue(guard.verify_sample_exclusion(value)[1])
+        refresh["change"]["after"]["description"] = "unreviewed drift"
+        self.assertFalse(guard.verify_sample_exclusion(value)[1])
+        del value["resource_drift"]
         self.assertFalse(guard.verify_plan(value, preview=True)[1])
         last = entries.pop()
         self.assertFalse(guard.verify_sample_exclusion(value)[1])
