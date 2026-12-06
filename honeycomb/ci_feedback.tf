@@ -188,7 +188,7 @@ resource "honeycombio_derived_column" "ci_feedback_available" {
 
 resource "honeycombio_slo" "ci_feedback" {
   count             = local.ci_feedback_policy.native_slo ? 1 : 0
-  name              = "PR feedback speed (${local.ci_feedback_policy.scope})"
+  name              = "CI Speed (${local.ci_feedback_policy.scope})"
   description       = "A trustworthy verdict within ${local.ci_feedback_policy.latency_threshold_seconds} seconds is good. Check independent telemetry coverage before trusting this budget."
   datasets          = [local.ci_feedback_policy.dataset]
   sli               = honeycombio_derived_column.ci_feedback_timely[0].alias
@@ -199,7 +199,7 @@ resource "honeycombio_slo" "ci_feedback" {
 
 resource "honeycombio_slo" "ci_feedback_availability" {
   count             = local.ci_feedback_policy.native_availability_slo ? 1 : 0
-  name              = "PR feedback availability (${local.ci_feedback_policy.scope})"
+  name              = "CI Availability (${local.ci_feedback_policy.scope})"
   description       = "A trustworthy verdict by the ${local.ci_feedback_policy.hard_deadline_seconds}-second hard deadline is good even if the checks fail. Check independent telemetry coverage before trusting this budget."
   datasets          = [local.ci_feedback_policy.dataset]
   sli               = honeycombio_derived_column.ci_feedback_available[0].alias
@@ -327,7 +327,7 @@ resource "honeycombio_query_annotation" "ci_feedback_report" {
 
 resource "honeycombio_flexible_board" "ci_feedback_report" {
   count = local.ci_feedback_policy.report ? 1 : 0
-  name  = "PR feedback and coverage (${local.ci_feedback_policy.scope})"
+  name  = "PR Analytics (${local.ci_feedback_policy.scope})"
   tags  = { area = "ci" }
 
   # Alphabetical key ordering matches the board provider; coordinates dictate
