@@ -16,8 +16,9 @@ reconciled coverage. Renaming is not a change to the objectives.
 
 ## Deployment sequence
 
-1. Rename existing SLOs in place. Validate the protected plan shows only
-   display-name updates and no replacement/deletion or scope changes.
+1. Rename existing SLOs in place. PR CI checks configuration; the protected
+   Terraform plan runs on `main` after merge. The intended changes are
+   display names only, with no replacement, deletion, or scope changes.
 2. Create `pr-analytics` as a new, separately managed dataset. Version the
    producer and schema together. The pinned provider would replace the
    dataset if its name changed, so leave the legacy dataset protected and
