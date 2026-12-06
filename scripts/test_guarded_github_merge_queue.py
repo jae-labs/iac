@@ -40,6 +40,13 @@ class MergeQueueGuard(unittest.TestCase):
             with self.subTest(plan=plan), self.assertRaises((ValueError, KeyError)):
                 check(plan, [], ['sandbox'])
 
+    def test_reviewed_retry_allows_exact_create_not_replacement(self):
+        check({'resource_changes': [effect(['create'], after=queue())]}, ['sandbox'], ['sandbox'], retry=True)
+        with self.assertRaises(ValueError):
+            check({'resource_changes': [effect(['delete', 'create'], after=queue())]}, ['sandbox'], ['sandbox'], retry=True)
+        with self.assertRaises(ValueError):
+            check({'resource_changes': [effect(['create'], after=queue())]}, [], ['sandbox'], retry=True)
+
     def test_queue_drift_without_enrollment_change_is_rejected(self):
         with self.assertRaises(ValueError):
             check({'resource_changes': [effect(['update'], before=queue(), after=queue())]}, ['sandbox'], ['sandbox'])
