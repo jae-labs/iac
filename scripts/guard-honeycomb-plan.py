@@ -153,12 +153,30 @@ def verify_sample_exclusion(plan):
             or plan.get("errored") is True or plan.get("complete") is not True):
         raise IncompletePlan
     if (plan.get("deferred_changes") or plan.get("action_invocations")
-            or any(v.get("actions") != ["no-op"] for v in plan.get("output_changes", {}).values())
-            or any(e.get("mode") == "managed" and e["change"]["actions"] != ["no-op"]
-                   for e in plan.get("resource_drift", []))):
-        raise ValueError("Unreviewed drift, output, or deferred change")
+            or any(v.get("actions") != ["no-op"] for v in plan.get("output_changes", {}).values())):
+        raise ValueError("Unreviewed output or deferred change")
     expected = {a for a in PREVIEW_CREATES if a.startswith("honeycombio_derived_column.")}
-    counts = Counter(update=0, create=0, other=0)
+    counts = Counter(update=0, create=0, other=0, source_write_refresh=0)
+    for entry in plan.get("resource_drift", []):
+        change = entry["change"]
+        if entry.get("mode") != "managed" or change["actions"] == ["no-op"]:
+            continue
+        field = PREVIEW_SCHEMA_ADDRESSES.get(entry.get("address"))
+        before, after = change.get("before"), change.get("after")
+        # Ingestion can advance last_written_at on these six existing columns.
+        # This is refresh-only; any managed update is still rejected below.
+        if (field is None or entry.get("provider_name") != "registry.terraform.io/honeycombio/honeycombio"
+                or change["actions"] != ["update"] or change.get("importing") or entry.get("previous_address")
+                or not isinstance(before, dict) or not isinstance(after, dict)
+                or not before.get("id") or not isinstance(after.get("last_written_at"), str)
+                or not after["last_written_at"] or before.get("last_written_at") == after["last_written_at"]
+                or (after.get("name"), after.get("type"), after.get("dataset"))
+                != (*field, PREVIEW_DATASET_SLUG)
+                or {k: v for k, v in before.items() if k != "last_written_at"}
+                != {k: v for k, v in after.items() if k != "last_written_at"}):
+            counts["other"] += 1
+        else:
+            counts["source_write_refresh"] += 1
     changed = []
     for entry in plan.get("resource_changes", []):
         change = entry["change"]
