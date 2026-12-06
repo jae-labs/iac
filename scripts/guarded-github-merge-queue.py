@@ -6,6 +6,12 @@ import subprocess
 import sys
 
 ADDR = 'github_repository_ruleset.merge_queue["sandbox"]'
+QUEUE_RETRY_MARKER = '# Guarded Sandbox queue create retry: 1f38165ef6831a8b61bebf6b3936ead7a9ab502a'
+
+
+class GuardRejected(ValueError):
+    """Fixed safe reason code; never interpolate plan values."""
+
 VAR = re.compile(r'^variable "merge_queue_repositories" \{\n(.*?)^\}', re.M | re.S)
 DEFAULT = re.compile(r'^\s*default\s*=\s*(\[[^\n]*\])\s*$', re.M)
 
@@ -18,13 +24,13 @@ def enrollment(revision):
         source += '\n' + git('show', revision + ':github/merge-queue.tf')
     blocks = VAR.findall(source)
     if len(blocks) != 1:
-        raise ValueError('bad enrollment declaration')
+        raise GuardRejected('ENROLLMENT_DECLARATION')
     values = DEFAULT.findall(blocks[0])
     if len(values) != 1:
-        raise ValueError('bad enrollment default')
+        raise GuardRejected('ENROLLMENT_DEFAULT')
     repos = json.loads(values[0])
     if repos not in ([], ['sandbox']):
-        raise ValueError('unapproved enrollment')
+        raise GuardRejected('ENROLLMENT_SCOPE')
     return repos
 
 def effects(records):
@@ -50,30 +56,51 @@ def sandbox_queue(value):
         and value['rules'][0]['merge_queue'][0]['merge_method'] == 'SQUASH'
     )
 
-def verify(plan, before, after):
+def verify(plan, before, after, retry=False):
+    if retry:
+        if before != ['sandbox'] or after != ['sandbox']:
+            raise GuardRejected('RETRY_SCOPE')
+        before = []
     if plan.get('errored') or plan.get('complete') is False:
-        raise ValueError('incomplete plan')
+        raise GuardRejected('PLAN_INCOMPLETE')
     changes = list(effects(plan.get('resource_changes', [])))
     drift = list(effects(plan.get('resource_drift', [])))
     if before == after:
         if any(a.startswith('github_repository_ruleset.merge_queue[') for a, _, _ in changes + drift):
-            raise ValueError('unexpected queue state change')
+            raise GuardRejected('UNEXPECTED_QUEUE_CHANGE')
         return
     action = ['create'] if after == ['sandbox'] else ['delete']
     if drift or len(changes) != 1 or changes[0][:2] != (ADDR, action):
-        raise ValueError('unapproved GitHub apply action')
+        raise GuardRejected('PLAN_ACTIONS')
     value = changes[0][2]['after' if action == ['create'] else 'before']
     if not sandbox_queue(value):
-        raise ValueError('unexpected queue rule settings')
+        raise GuardRejected('RULE_SETTINGS')
+
+def is_reviewed_retry(before, after):
+    return (
+        QUEUE_RETRY_MARKER in git('show', after + ':github/main.tf').splitlines()
+        and QUEUE_RETRY_MARKER not in git('show', before + ':github/main.tf').splitlines()
+    )
+
 
 if __name__ == '__main__':
     try:
         old, new = sys.argv[1:]
         if not all(re.fullmatch(r'[0-9a-f]{40}', ref) for ref in (old, new)):
-            raise ValueError('invalid revision')
+            raise GuardRejected('PUSH_REVISION')
         git('merge-base', '--is-ancestor', old, new)
-        verify(json.load(sys.stdin), enrollment(old), enrollment(new))
-    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError):
-        print('::error::GitHub apply guard rejected a missing comparison or unexpected queue changes.', file=sys.stderr)
+        verify(json.load(sys.stdin), enrollment(old), enrollment(new), retry=is_reviewed_retry(old, new))
+    except (GuardRejected, json.JSONDecodeError, KeyError, TypeError, OSError, subprocess.SubprocessError, ValueError) as error:
+        if isinstance(error, GuardRejected):
+            code = str(error)
+        elif isinstance(error, json.JSONDecodeError):
+            code = 'PLAN_JSON'
+        elif isinstance(error, subprocess.SubprocessError):
+            code = 'HISTORY_COMPARISON'
+        elif isinstance(error, (KeyError, TypeError)):
+            code = 'PLAN_SHAPE'
+        else:
+            code = 'GUARD_INPUT'
+        print('::error::GitHub apply guard rejected the plan (' + code + ').', file=sys.stderr)
         sys.exit(1)
     print('GitHub merge-queue apply guard passed.')
