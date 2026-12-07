@@ -7,8 +7,8 @@ check = guard['verify']
 address = guard['ADDR']
 
 
-def queue():
-    return dict(repository='sandbox', name='Merge queue', target='branch', enforcement='active',
+def queue(repo='sandbox'):
+    return dict(repository=repo, name='Merge queue', target='branch', enforcement='active',
                 conditions=[dict(ref_name=[dict(include=['refs/heads/main'], exclude=[])])],
                 bypass_actors=[], rules=[dict(merge_queue=[dict(grouping_strategy='ALLGREEN', merge_method='SQUASH')])])
 
@@ -54,6 +54,26 @@ class MergeQueueGuard(unittest.TestCase):
             check({'resource_changes': [effect(['delete', 'create'], after=queue())]}, ['sandbox'], ['sandbox'], retry=True)
         with self.assertRaises(ValueError):
             check({'resource_changes': [effect(['create'], after=queue())]}, [], ['sandbox'], retry=True)
+
+    def test_scripts_enrollment_only_writes_reviewed_queue(self):
+        target = guard['address']('scripts')
+        item = effect(['create'], target, after=queue('scripts'))
+        check({'resource_changes': [item]}, ['sandbox'], ['sandbox', 'scripts'])
+        check({'resource_changes': [effect(['delete'], target, before=queue('scripts'))]},
+              ['sandbox', 'scripts'], ['sandbox'])
+        for plan in (
+            {'resource_changes': [effect(['create'], target, after=queue())]},
+            {'resource_changes': [item, effect(['update'], 'github_branch_protection.repos["scripts"]')]},
+            {'resource_changes': [item], 'resource_drift': [effect(['update'], address)]},
+        ):
+            with self.subTest(plan=plan), self.assertRaises(ValueError):
+                check(plan, ['sandbox'], ['sandbox', 'scripts'])
+
+    def test_one_enrollment_change_only(self):
+        with self.assertRaisesRegex(ValueError, 'ENROLLMENT_STEP_SIZE'):
+            check({'resource_changes': []}, [], ['sandbox', 'scripts'])
+        with self.assertRaisesRegex(ValueError, 'ENROLLMENT_STEP_SIZE'):
+            check({'resource_changes': []}, ['sandbox'], ['scripts'])
 
     def test_queue_drift_without_enrollment_change_is_rejected(self):
         with self.assertRaises(ValueError):
