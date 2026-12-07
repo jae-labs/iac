@@ -16,4 +16,8 @@ jobs:
     with:
       module-path: sentry
       provider-token-name: SENTRY_AUTH_TOKEN
-    secrets: inherit
+    secrets:
+      PG_CONN_STR: ${{ secrets.PG_CONN_STR }}
+      HONEYCOMB_API_KEY: ${{ secrets.HONEYCOMB_API_KEY }}
+      PROVIDER_TOKEN: ${{ secrets.PROVIDER_TOKEN }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}

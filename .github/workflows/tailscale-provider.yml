@@ -16,4 +16,8 @@ jobs:
     with:
       module-path: tailscale
       provider-token-name: TAILSCALE_API_KEY
-    secrets: inherit
+    secrets:
+      PG_CONN_STR: ${{ secrets.PG_CONN_STR }}
+      HONEYCOMB_API_KEY: ${{ secrets.HONEYCOMB_API_KEY }}
+      PROVIDER_TOKEN: ${{ secrets.PROVIDER_TOKEN }}
+      TAILSCALE_API_KEY: ${{ secrets.TAILSCALE_API_KEY }}

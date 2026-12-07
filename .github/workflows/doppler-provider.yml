@@ -16,4 +16,8 @@ jobs:
     with:
       module-path: doppler
       provider-token-name: DOPPLER_TOKEN
-    secrets: inherit
+    secrets:
+      PG_CONN_STR: ${{ secrets.PG_CONN_STR }}
+      HONEYCOMB_API_KEY: ${{ secrets.HONEYCOMB_API_KEY }}
+      PROVIDER_TOKEN: ${{ secrets.PROVIDER_TOKEN }}
+      DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}

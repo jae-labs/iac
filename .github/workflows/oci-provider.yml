@@ -15,4 +15,16 @@ jobs:
     uses: jae-labs/.github/.github/workflows/terraform-apply.yml@5fac201bdffa66c98c9a083a3d9acecadc24cbdd
     with:
       module-path: oci
-    secrets: inherit
+    secrets:
+      PG_CONN_STR: ${{ secrets.PG_CONN_STR }}
+      HONEYCOMB_API_KEY: ${{ secrets.HONEYCOMB_API_KEY }}
+      OCI_PRIVATE_KEY: ${{ secrets.OCI_PRIVATE_KEY }}
+      OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+      OCI_REGION: ${{ secrets.OCI_REGION }}
+      OCI_TENANCY_OCID: ${{ secrets.OCI_TENANCY_OCID }}
+      OCI_USER_OCID: ${{ secrets.OCI_USER_OCID }}
+      TF_VAR_OCI_AVAILABILITY_DOMAIN: ${{ secrets.TF_VAR_OCI_AVAILABILITY_DOMAIN }}
+      TF_VAR_OCI_COMPARTMENT_OCID: ${{ secrets.TF_VAR_OCI_COMPARTMENT_OCID }}
+      TF_VAR_OCI_SSH_AUTHORIZED_KEYS: ${{ secrets.TF_VAR_OCI_SSH_AUTHORIZED_KEYS }}
+      TF_VAR_SSH_INGRESS_CIDR: ${{ secrets.TF_VAR_SSH_INGRESS_CIDR }}
+      TF_VAR_TAILSCALE_AUTH_KEY: ${{ secrets.TF_VAR_TAILSCALE_AUTH_KEY }}

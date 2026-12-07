@@ -16,4 +16,7 @@ jobs:
     with:
       module-path: honeycomb
       provider-token-name: HONEYCOMB_API_KEY
-    secrets: inherit
+    secrets:
+      PG_CONN_STR: ${{ secrets.PG_CONN_STR }}
+      HONEYCOMB_API_KEY: ${{ secrets.HONEYCOMB_API_KEY }}
+      PROVIDER_TOKEN: ${{ secrets.PROVIDER_TOKEN }}

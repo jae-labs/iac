@@ -16,4 +16,8 @@ jobs:
     with:
       module-path: cloudflare
       provider-token-name: CLOUDFLARE_API_TOKEN
-    secrets: inherit
+    secrets:
+      PG_CONN_STR: ${{ secrets.PG_CONN_STR }}
+      HONEYCOMB_API_KEY: ${{ secrets.HONEYCOMB_API_KEY }}
+      PROVIDER_TOKEN: ${{ secrets.PROVIDER_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
