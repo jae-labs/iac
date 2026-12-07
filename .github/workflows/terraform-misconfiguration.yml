@@ -1,18 +1,10 @@
 name: Terraform Misconfiguration Report
 
 on:
-  pull_request:
-    paths:
-      - '**/*.tf'
-      - '**/*.tf.json'
-      - '.github/workflows/terraform-misconfiguration.yml'
+  workflow_call:
 
 permissions:
   contents: read
-
-concurrency:
-  group: terraform-misconfiguration-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
 
 jobs:
   report:
@@ -23,15 +15,18 @@ jobs:
       - name: Checkout pull request merge commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
         with:
-          fetch-depth: 2
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Report on changed Terraform modules
         shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           scratch=$(mktemp -d "$RUNNER_TEMP/trivy-terraform.XXXXXX")
           trap 'rm -rf -- "$scratch"' EXIT
-          git diff --name-only --no-renames -z HEAD^1 HEAD > "$scratch/changed"
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git diff --name-only --no-renames -z "$BASE_SHA" "$GITHUB_SHA" > "$scratch/changed"
 
           declare -A modules=()
           workflow_changed=false
