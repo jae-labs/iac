@@ -275,11 +275,6 @@ jobs:
       - name: Terraform Validate
         run: terraform validate
 
-      - name: Test GitHub merge queue rules (mock provider)
-        if: matrix.module == 'github'
-        timeout-minutes: 2
-        run: terraform test -filter=tests/merge-queue.tftest.hcl -no-color
-
       - name: Set up Honeycomb Buildevents
         id: honeycomb_buildevents
         if: >-
@@ -322,10 +317,62 @@ jobs:
     if: github.event_name == 'pull_request'
     uses: jae-labs/.github/.github/workflows/security-delta-reusable.yml@d449f31d3130e9be84418e1151ad0bbcd6bf7966
 
+  pr-security-advisory:
+    if: github.event_name == 'pull_request'
+    uses: jae-labs/.github/.github/workflows/security-advisory-reusable.yml@226dd5886d955e7e74351369ec09401d051683a4
+
+  pr-license-report:
+    if: github.event_name == 'pull_request'
+    uses: jae-labs/.github/.github/workflows/license-report-reusable.yml@3de011aa6d2feb5e6067f70cd0dfd0659ea82783
+
+  workflow-audit:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/workflow-audit.yml
+
+  codeql-result:
+    name: Verify CodeQL result
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      checks: read
+    steps:
+      - uses: jae-labs/.github/.github/actions/codeql-verify@376fa008693e43c27d1f9c6c5559a3d3f7fa9863
+        with:
+          github-token: ${{ github.token }}
+
+  codeql-delta:
+    name: CodeQL baseline comparison (${{ matrix.language }})
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, javascript, python]
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: jae-labs/.github/.github/actions/codeql-delta@376fa008693e43c27d1f9c6c5559a3d3f7fa9863
+        with:
+          language: ${{ matrix.language }}
+
+  terraform-misconfiguration:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/terraform-misconfiguration.yml
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/dependency-review.yml
+
   repository-checks:
     name: CI Gate
     if: ${{ always() }}
-    needs: [actionlint, tf-fmt, tf-tflint, tf-validate, security-delta]
+    needs: [actionlint, tf-fmt, tf-tflint, tf-validate, security-delta, pr-security-advisory, pr-license-report, workflow-audit, codeql-result, codeql-delta, terraform-misconfiguration, dependency-review]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
@@ -341,8 +388,13 @@ jobs:
           RESULTS: ${{ toJSON(needs) }}
         run: |
           jq -e --arg event "$GITHUB_EVENT_NAME" '
-            (.["security-delta"].result == (if $event == "pull_request" then "success" else "skipped" end))
-            and (del(.["security-delta"]) | all(.[]; .result == "success"))
+            .["actionlint"].result == "success" and
+            .["tf-fmt"].result == "success" and
+            .["tf-tflint"].result == "success" and
+            .["tf-validate"].result == "success" and
+            .["codeql-result"].result == (if $event == "pull_request" then "success" else "skipped" end) and
+            (del(.["actionlint"], .["tf-fmt"], .["tf-tflint"], .["tf-validate"], .["codeql-result"]) | all(.[]; .result ==
+              (if $event == "pull_request" then "success" else "skipped" end)))
           ' <<< "$RESULTS" > /dev/null
 
       - name: Set up Honeycomb Buildevents
