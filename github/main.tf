@@ -396,7 +396,7 @@ resource "github_branch_protection" "repos" {
 variable "merge_queue_repositories" {
   description = "Public JAE Labs repositories verified and approved for merge queue enrollment."
   type        = set(string)
-  default     = ["sandbox"]
+  default     = []
   nullable    = false
 }
 
