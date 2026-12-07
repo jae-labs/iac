@@ -251,8 +251,14 @@ jobs:
             | sed -E 's/\[id=[^]]+\]/[id=redacted]/g' \
             | { grep -E "${FILTER}" || true; }
           if [[ "$TF_MODULE_PATH" == 'github' ]]; then
-            terraform show -json "$plan_file" 2>/dev/null |
-              python3 ../scripts/guarded-github-merge-queue.py "$TF_PUSH_BEFORE" "$GITHUB_SHA"
+            # Protect GitHub repository and branch settings from accidental removals or replacements.
+            if ! terraform show -json "$plan_file" 2>/dev/null | jq -e '
+              (.errored != true and .complete != false) and
+              all(.resource_changes[]?; (.change.actions | index("delete")) == null)
+            ' >/dev/null; then
+              echo '::error::GitHub plan is incomplete or contains a delete or replacement.'
+              exit 1
+            fi
           fi
           terraform apply -lock-timeout=5m -input=false -auto-approve -no-color "${plan_file}" 2>&1 \
             | sed -E 's/\[id=[^]]+\]/[id=redacted]/g' \
