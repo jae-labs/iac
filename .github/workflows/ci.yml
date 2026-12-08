@@ -26,7 +26,7 @@ concurrency:
 jobs:
   shared-ci:
     name: Organization CI
-    uses: jae-labs/.github/.github/workflows/ci-terraform.yml@28db4b8840b9874ddf9e7cbddc396cf236abcbaf
+    uses: jae-labs/.github/.github/workflows/ci-terraform.yml@618aea127ef7807e81f259a5ba7a70da65bfdb8d
     permissions:
       contents: read
       actions: read
