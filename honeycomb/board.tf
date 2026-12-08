@@ -21,6 +21,11 @@ data "honeycombio_query_specification" "job_runs" {
     op     = "does-not-exist"
   }
 
+  filter {
+    column = "job.status"
+    op     = "exists"
+  }
+
   time_range  = local.board_time_range
   granularity = 7200
 }
@@ -35,6 +40,11 @@ data "honeycombio_query_specification" "job_success_rate" {
       column = "trace.parent_id"
       op     = "does-not-exist"
     }
+
+    filter {
+      column = "job.status"
+      op     = "exists"
+    }
   }
 
   calculation {
@@ -44,6 +54,11 @@ data "honeycombio_query_specification" "job_success_rate" {
     filter {
       column = "trace.parent_id"
       op     = "does-not-exist"
+    }
+
+    filter {
+      column = "job.status"
+      op     = "exists"
     }
 
     filter {
@@ -75,8 +90,13 @@ data "honeycombio_query_specification" "failed_jobs_on_main" {
 
   filter {
     column = "job.status"
-    op     = "!="
-    value  = "success"
+    op     = "exists"
+  }
+
+  filter {
+    column = "job.status"
+    op     = "in"
+    value  = "failure,cancelled"
   }
 
   filter {
@@ -106,6 +126,11 @@ data "honeycombio_query_specification" "ci_minutes" {
     op     = "does-not-exist"
   }
 
+  filter {
+    column = "job.status"
+    op     = "exists"
+  }
+
   time_range  = local.board_time_range
   granularity = 7200
 }
@@ -120,6 +145,11 @@ data "honeycombio_query_specification" "job_success_rate_over_time" {
       column = "trace.parent_id"
       op     = "does-not-exist"
     }
+
+    filter {
+      column = "job.status"
+      op     = "exists"
+    }
   }
 
   calculation {
@@ -129,6 +159,11 @@ data "honeycombio_query_specification" "job_success_rate_over_time" {
     filter {
       column = "trace.parent_id"
       op     = "does-not-exist"
+    }
+
+    filter {
+      column = "job.status"
+      op     = "exists"
     }
 
     filter {
@@ -158,6 +193,11 @@ data "honeycombio_query_specification" "job_runs_by_repository" {
     op     = "does-not-exist"
   }
 
+  filter {
+    column = "job.status"
+    op     = "exists"
+  }
+
   breakdowns = ["github.repository"]
 
   order {
@@ -182,8 +222,13 @@ data "honeycombio_query_specification" "failed_and_cancelled_jobs" {
 
   filter {
     column = "job.status"
-    op     = "!="
-    value  = "success"
+    op     = "exists"
+  }
+
+  filter {
+    column = "job.status"
+    op     = "in"
+    value  = "failure,cancelled"
   }
 
   breakdowns = ["github.repository", "github.workflow", "github.job", "branch", "job.status"]
@@ -213,6 +258,11 @@ data "honeycombio_query_specification" "p95_duration_by_workflow" {
   filter {
     column = "trace.parent_id"
     op     = "does-not-exist"
+  }
+
+  filter {
+    column = "job.status"
+    op     = "exists"
   }
 
   breakdowns = ["github.repository", "github.workflow"]
@@ -245,6 +295,11 @@ data "honeycombio_query_specification" "ci_minutes_by_repository_os" {
     op     = "does-not-exist"
   }
 
+  filter {
+    column = "job.status"
+    op     = "exists"
+  }
+
   breakdowns = ["github.repository", "runner.os"]
 
   order {
@@ -261,27 +316,30 @@ data "honeycombio_query_specification" "ci_minutes_by_repository_os" {
 # Written as literal JSON: it orders and filters (having) on formula results,
 # which honeycombio_query_specification cannot express.
 locals {
-  root_span_filter = { column = "trace.parent_id", op = "does-not-exist" }
+  job_root_filters = [
+    { column = "trace.parent_id", op = "does-not-exist" },
+    { column = "job.status", op = "exists" },
+  ]
 
   pipeline_scorecard_query = jsonencode({
     calculated_fields = [
       { name = "duration_s", expression = "DIV($duration_ms, 1000)" },
       { name = "duration_min", expression = "DIV($duration_ms, 60000)" },
     ]
+    filters    = local.job_root_filters
     breakdowns = ["github.repository", "github.workflow", "github.job"]
     calculations = [
-      { op = "COUNT", name = "total", filters = [local.root_span_filter] },
+      { op = "COUNT", name = "total" },
       {
         op   = "COUNT"
         name = "succeeded"
         filters = [
-          local.root_span_filter,
           { column = "job.status", op = "=", value = "success" },
         ]
       },
-      { op = "P50", column = "duration_s", name = "p50", filters = [local.root_span_filter] },
-      { op = "P95", column = "duration_s", name = "p95", filters = [local.root_span_filter] },
-      { op = "SUM", column = "duration_min", name = "minutes", filters = [local.root_span_filter] },
+      { op = "P50", column = "duration_s", name = "p50" },
+      { op = "P95", column = "duration_s", name = "p95" },
+      { op = "SUM", column = "duration_min", name = "minutes" },
     ]
     formulas = [
       { name = "runs", expression = "$total" },
@@ -310,7 +368,7 @@ locals {
     job_runs = {
       json        = data.honeycombio_query_specification.job_runs.json
       name        = "Job Runs"
-      description = "Count of root spans (one per GitHub Actions job run)."
+      description = "Count of job roots with a known status, including legacy job events."
     }
     job_success_rate = {
       json        = data.honeycombio_query_specification.job_success_rate.json

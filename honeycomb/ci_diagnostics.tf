@@ -26,6 +26,12 @@ data "honeycombio_query_specification" "ci_job_latency" {
   }
 
   filter {
+    column = "ci.signal"
+    op     = "!="
+    value  = "workflow"
+  }
+
+  filter {
     column = "job.status"
     op     = "="
     value  = "success"
@@ -64,6 +70,12 @@ data "honeycombio_query_specification" "ci_job_non_success" {
   filter {
     column = "trace.parent_id"
     op     = "does-not-exist"
+  }
+
+  filter {
+    column = "ci.signal"
+    op     = "!="
+    value  = "workflow"
   }
 
   filter {
@@ -127,6 +139,12 @@ data "honeycombio_query_specification" "ci_job_signal" {
   filter {
     column = "trace.parent_id"
     op     = "does-not-exist"
+  }
+
+  filter {
+    column = "ci.signal"
+    op     = "!="
+    value  = "workflow"
   }
 
   breakdowns = ["github.repository"]
