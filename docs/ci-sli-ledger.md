@@ -64,3 +64,28 @@ delivery; a future sender needs a durable sent-event ledger, per-event result
 checking, and an explicit retry policy. Before activation, test webhook
 redelivery and missing deliveries, prove coverage against GitHub independently,
 and validate the live dataset, plan tier, and notification recipients.
+
+## Canonical PR Analytics contract
+
+For the active `pr-analytics` dataset, reconcile a 1200-second hard-deadline
+report and render with `--scope jae-labs-v1`. The result kind is
+`pr.analytics.ci_result`; legacy scopes still render `ci.pr.feedback`.
+Coverage remains mandatory; no validation sample or incomplete observation
+can produce an eligible result. The renderer is still stdout-only.
+Production capture, independently reconciled coverage and a durable sender
+must be deployed before interpreting the active SLOs or enabling alerts.
+
+A runtime with verified coverage can use the separate exporter:
+
+```bash
+python3 scripts/pr-analytics-export.py "$PRIVATE_EVENT_PREVIEW" \
+  --db "$HOME/.local/state/jae-ci-sli/pr-analytics-delivery.sqlite"
+```
+
+Supply a dataset-authorized `HONEYCOMB_INGEST_KEY` through the runtime secret
+store. Keep the persistent delivery database private. Only canonical result
+events are sent; the event timestamp is the original deadline rather than
+the time of export. Acknowledged events are skipped on replay; ambiguous
+deliveries stop and require reconciliation by `ci.event.id` before retry.
+This command has no deployment wiring and must not run against incomplete
+or synthetic evidence.

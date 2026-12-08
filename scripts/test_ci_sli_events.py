@@ -37,6 +37,20 @@ class RenderTests(unittest.TestCase):
         self.assertNotEqual(other[1]["ci.event.id"], result[1]["ci.event.id"])
         self.assertEqual(other[1]["ci.revision.key"], result[1]["ci.revision.key"])
 
+    def test_canonical_result_matches_active_sli_contract(self):
+        value = report()
+        value["deadline_seconds"] = 1200
+        result = events.render(value, coverage(), scope="jae-labs-v1")[1]
+        self.assertEqual(result["event.kind"], "pr.analytics.ci_result")
+        self.assertEqual(result["ci.policy.scope"], "jae-labs-v1")
+        self.assertEqual(result["ci.feedback.hard_deadline_seconds"], 1200)
+        self.assertEqual(result["ci.feedback.elapsed_ms"], 25125)
+        self.assertNotIn("ci.feedback.validation_sample", result)
+        self.assertEqual(len(events.render(value, coverage(complete=False), scope="jae-labs-v1")), 1)
+        value["deadline_seconds"] = 900
+        with self.assertRaisesRegex(ValueError, "1200-second"):
+            events.render(value, coverage(), scope="jae-labs-v1")
+
     def test_late_verdict_cannot_overwrite_hard_deadline_miss(self):
         value = report()
         value["rows"][0]["status"] = "missing"

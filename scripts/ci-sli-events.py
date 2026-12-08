@@ -33,6 +33,10 @@ def as_count(value):
     return value
 
 
+CANONICAL_SCOPE = "jae-labs-v1"
+CANONICAL_EVENT_KIND = "pr.analytics.ci_result"
+
+
 def render(report, coverage, blockers=(), scope="pilot-v1"):
     if not isinstance(scope, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,62}", scope):
         raise ValueError("Set a stable, explicit policy scope")
@@ -42,6 +46,8 @@ def render(report, coverage, blockers=(), scope="pilot-v1"):
             raise ValueError("Source coverage flags must be booleans")
     if type(report["deadline_seconds"]) is not int or report["deadline_seconds"] < 1:
         raise ValueError("Set the actual hard deadline of the scoring report")
+    if scope == CANONICAL_SCOPE and report["deadline_seconds"] != 1200:
+        raise ValueError("Canonical PR Analytics requires a 1200-second hard deadline")
     complete_source = report["eligibility_complete"] and report["verdicts_complete"]
     output, covered = {}, set()
 
@@ -87,7 +93,7 @@ def render(report, coverage, blockers=(), scope="pilot-v1"):
         if type(row["pr"]) is not int or row["pr"] < 1 or not row["revision_id"]:
             raise ValueError("Exact PR and revision occurrence are required")
         fields = {
-            "event.kind": "ci.pr.feedback",
+            "event.kind": CANONICAL_EVENT_KIND if scope == CANONICAL_SCOPE else "ci.pr.feedback",
             "ci.event.id": event_key("feedback", scope, repo, row["pr"], row["revision_id"], report["deadline_seconds"]),
             "ci.repository": repo,
             "ci.pr.number": row["pr"],
