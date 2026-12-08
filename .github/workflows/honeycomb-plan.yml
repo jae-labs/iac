@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   plan:
-    uses: jae-labs/.github/.github/workflows/terraform-honeycomb-plan.yml@main
+    uses: jae-labs/.github/.github/workflows/reusable-cd-terraform-honeycomb-plan.yml@main
     with:
       pull_request: ${{ inputs.pull_request }}
       reviewed_sha: ${{ inputs.reviewed_sha }}
