@@ -12,7 +12,7 @@ on:
 
 jobs:
   apply:
-    uses: jae-labs/.github/.github/workflows/terraform-apply.yml@5fac201bdffa66c98c9a083a3d9acecadc24cbdd
+    uses: jae-labs/.github/.github/workflows/terraform-apply.yml@main
     with:
       module-path: oci
     secrets:
