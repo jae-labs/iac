@@ -1,5 +1,23 @@
 # CI reliability and bottleneck diagnostics
 
+## Observed CI objectives
+
+The canonical dataset is `gha-builds`. A trusted workflow-run notification
+uses Buildevents to emit one result per completed CI attempt, independently
+of the required CI Gate. CI Success targets 99% successful attempts; CI
+Speed targets 95% of attempts ending within ten minutes. Both use 28 days.
+Cancelled attempts are recorded for diagnostics but excluded from both SLOs.
+Skipped and manual runs, and CI that never starts, are excluded.
+Job events remain diagnostic, not SLO observations. Verify counts and types
+against GitHub before interpreting budgets or adding an alert recipient.
+
+The retired PR feedback datasets and schema remain managed and delete-protected;
+their obsolete SLIs and SLOs are removed. No separate collector is needed.
+Job dashboards select root events with `job.status` present, retaining historical
+job telemetry without a signal field. Workflow observations use
+`ci.signal = workflow` and `ci.workflow.elapsed_ms`. Coverage diagnostics exclude
+workflow events but retain roots without job status to expose instrumentation gaps.
+
 CI exists to give a developer a trustworthy verdict on a revision. A failing
 test can be the right verdict. A missing, late, or inconclusive verdict is a
 problem even if the jobs that did report happen to be green.
