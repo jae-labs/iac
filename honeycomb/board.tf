@@ -398,7 +398,7 @@ locals {
     failed_and_cancelled_jobs = {
       json        = data.honeycombio_query_specification.failed_and_cancelled_jobs.json
       name        = "Failed and Cancelled Jobs"
-      description = "Job runs where job.status is not success, over time and by repository, workflow, job, branch, and status."
+      description = "Job runs where job.status is failure or cancelled, over time and by repository, workflow, job, branch, and status."
     }
     pipeline_scorecard = {
       json        = local.pipeline_scorecard_query

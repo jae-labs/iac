@@ -6,7 +6,7 @@ locals {
 
 resource "honeycombio_dataset" "pr_analytics" {
   name             = local.pr_analytics_dataset
-  description      = "Canonical PR Analytics dataset for JAE Labs. Verify collector delivery and GitHub coverage before interpreting SLO results."
+  description      = "Retired PR Analytics dataset retained for historical reference. Active CI objectives use gha-builds."
   delete_protected = true
 
   lifecycle {
@@ -39,7 +39,7 @@ resource "honeycombio_column" "pr_analytics_result" {
 
 resource "honeycombio_dataset" "ci_feedback_preview" {
   name             = local.ci_feedback_preview_dataset
-  description      = "PR Analytics for all 16 JAE Labs repositories. Reconcile event coverage and deduplication against GitHub before interpreting organization-wide results."
+  description      = "Retired PR feedback preview retained for historical reference. Active CI objectives use gha-builds."
   delete_protected = true
 
   lifecycle {

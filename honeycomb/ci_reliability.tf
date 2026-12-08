@@ -10,7 +10,7 @@ resource "honeycombio_flexible_board" "ci_reliability" {
   panel {
     type = "text"
     text_panel {
-      content = "One emitted completed CI attempt is one observation. Cancelled attempts and CI that never starts are excluded. No Events is not evidence of health. Inspect source runs and CI job diagnostics."
+      content = "One emitted completed CI attempt is one observation. Cancelled attempts are diagnostic only; CI that never starts is excluded. No Events is not evidence of health. Inspect source runs and CI job diagnostics."
     }
   }
 
