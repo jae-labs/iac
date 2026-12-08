@@ -467,18 +467,18 @@ resource "honeycombio_slo" "pr_analytics" {
 }
 
 resource "honeycombio_flexible_board" "pr_analytics" {
-  name        = "PR Analytics"
-  description = "PR-level CI objectives on the pr-analytics dataset. Use CI job diagnostics to investigate runner and job behavior."
+  name        = "CI Reliability"
+  description = "Observed CI objectives on gha-builds. Use CI job diagnostics to investigate runner and job behavior."
 
   panel {
     type = "text"
     text_panel {
-      content = "A passing or correctly failing result counts as feedback. Missed deadlines and verified infrastructure blockers count as misses. No Events means there are no eligible results to measure; check collector delivery and GitHub coverage before drawing conclusions."
+      content = "One emitted completed CI attempt is one observation. Cancelled attempts and CI that never starts are excluded. No Events is not evidence of health. Inspect source runs and CI job diagnostics."
     }
   }
 
   dynamic "panel" {
-    for_each = honeycombio_slo.pr_analytics
+    for_each = honeycombio_slo.ci_observed
     content {
       type = "slo"
       slo_panel {
