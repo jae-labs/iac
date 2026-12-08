@@ -1,5 +1,21 @@
 # CI reliability and bottleneck diagnostics
 
+## Observed CI objectives
+
+The canonical dataset is `gha-builds`. A trusted workflow-run notification
+uses Buildevents to emit one result per completed CI attempt, independently
+of the required CI Gate. CI Success targets 99% successful attempts; CI
+Speed targets 95% of attempts ending within ten minutes. Both use 28 days.
+Cancelled, skipped and manual runs, and CI that never starts, are excluded.
+Job events remain diagnostic, not SLO observations. Verify counts and types
+against GitHub before interpreting budgets or adding an alert recipient.
+
+Keep the historic datasets and objectives until the new measurement is
+verified. Do not deploy the obsolete webhook, ledger, or custom exporter.
+Delete superseded SLOs only after review of the exact Terraform plan; retain
+historical datasets and their delete protection.
+
+
 CI exists to give a developer a trustworthy verdict on a revision. A failing
 test can be the right verdict. A missing, late, or inconclusive verdict is a
 problem even if the jobs that did report happen to be green.
