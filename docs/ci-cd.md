@@ -23,11 +23,17 @@ GitHub Actions workflows live in `.github/workflows/`.
 - All provider roots use the standard reusable apply workflow (`.github/workflows/terraform-reusable.yml`)
 - applies are serialized repository-wide across all provider roots using a shared concurrency group
 
+## Repository merge policy
+
+- Terraform enables GitHub auto-merge, squash merging, and automatic deletion of merged head branches for managed repositories.
+- Auto-merge is opt-in per pull request and waits for required checks and branch protection, including administrators. It does not bypass CI Gate.
+- Dependabot major updates require individual compatibility review before enabling auto-merge.
+
 ## Notes
 
 - action SHAs are ratchet-pinned
 - CI runs actionlint with shellcheck; its narrowly scoped `queue` warning is suppressed until actionlint supports GitHub's concurrency queue property
-- Dependabot checks every provider root and GitHub Actions weekly. It updates existing `.terraform.lock.hcl` files for provider updates; Terraform module dependencies are not recorded in those lockfiles.
+- Dependabot checks every provider root and GitHub Actions daily, with a three-day cooldown and grouped minor/patch version updates. Major updates remain separate. It updates existing `.terraform.lock.hcl` files for provider updates; Terraform module dependencies are not recorded in those lockfiles.
 - CI initializes providers with `-lockfile=readonly` to reject missing or inconsistent lockfile entries instead of silently updating them.
 - After readonly initialization verifies the provider packages, CI adds Linux checksums to its temporary checkout so `terraform validate` can verify unpacked providers; these checksums are not committed.
 - Fork and Dependabot pull requests run the same checks without Honeycomb instrumentation; no elevated token or repository secrets are needed.
