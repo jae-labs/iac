@@ -6,7 +6,8 @@ The canonical dataset is `gha-builds`. A trusted workflow-run notification
 uses Buildevents to emit one result per completed CI attempt, independently
 of the required CI Gate. CI Success targets 99% successful attempts; CI
 Speed targets 95% of attempts ending within ten minutes. Both use 28 days.
-Cancelled, skipped and manual runs, and CI that never starts, are excluded.
+Cancelled attempts are recorded for diagnostics but excluded from both SLOs.
+Skipped and manual runs, and CI that never starts, are excluded.
 Job events remain diagnostic, not SLO observations. Verify counts and types
 against GitHub before interpreting budgets or adding an alert recipient.
 
