@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   diagnose:
-    uses: jae-labs/.github/.github/workflows/terraform-honeycomb-diagnose.yml@5d7fd96490faff27d8cbefe9e61bd626d8b28e68
+    uses: jae-labs/.github/.github/workflows/terraform-honeycomb-diagnose.yml@main
     secrets:
       PG_CONN_STR: ${{ secrets.PG_CONN_STR }}
       HONEYCOMB_API_KEY: ${{ secrets.HONEYCOMB_API_KEY }}

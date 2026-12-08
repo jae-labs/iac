@@ -12,7 +12,7 @@ on:
 
 jobs:
   apply:
-    uses: jae-labs/.github/.github/workflows/terraform-apply.yml@618aea127ef7807e81f259a5ba7a70da65bfdb8d
+    uses: jae-labs/.github/.github/workflows/terraform-apply.yml@main
     with:
       module-path: honeycomb
       provider-token-name: HONEYCOMB_API_KEY
