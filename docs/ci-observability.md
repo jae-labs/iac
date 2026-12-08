@@ -15,7 +15,6 @@ verified. Do not deploy the obsolete webhook, ledger, or custom exporter.
 Delete superseded SLOs only after review of the exact Terraform plan; retain
 historical datasets and their delete protection.
 
-
 CI exists to give a developer a trustworthy verdict on a revision. A failing
 test can be the right verdict. A missing, late, or inconclusive verdict is a
 problem even if the jobs that did report happen to be green.
