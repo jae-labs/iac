@@ -48,7 +48,7 @@ locals {
 
   repos = {
     ".github" = {
-      allow_auto_merge    = false
+      allow_auto_merge    = true
       allow_merge_commit  = true
       allow_rebase_merge  = true
       allow_squash_merge  = true
@@ -61,7 +61,7 @@ locals {
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
-      delete_branch_on_merge      = false
+      delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "Organization-wide shared GitHub templates for internal use."
       environments = {
@@ -95,7 +95,7 @@ locals {
       web_commit_signoff_required = false
     },
     "terraform" = {
-      allow_auto_merge    = false
+      allow_auto_merge    = true
       allow_merge_commit  = true
       allow_rebase_merge  = true
       allow_squash_merge  = true
@@ -108,7 +108,7 @@ locals {
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
-      delete_branch_on_merge      = false
+      delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "Terraform for internal use."
       environments = {
@@ -142,7 +142,7 @@ locals {
       web_commit_signoff_required = false
     },
     "jobpulse" = {
-      allow_auto_merge    = false
+      allow_auto_merge    = true
       allow_merge_commit  = true
       allow_rebase_merge  = true
       allow_squash_merge  = true
@@ -155,7 +155,7 @@ locals {
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
-      delete_branch_on_merge      = false
+      delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "jobpulse website source."
       environments = {
@@ -189,7 +189,7 @@ locals {
       web_commit_signoff_required = false
     },
     "dotfiles" = {
-      allow_auto_merge    = false
+      allow_auto_merge    = true
       allow_merge_commit  = true
       allow_rebase_merge  = true
       allow_squash_merge  = true
@@ -202,7 +202,7 @@ locals {
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
-      delete_branch_on_merge      = false
+      delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "dotfiles for macOS."
       environments = {
@@ -283,7 +283,7 @@ locals {
       web_commit_signoff_required = false
     },
     "pages" = {
-      allow_auto_merge    = false
+      allow_auto_merge    = true
       allow_merge_commit  = true
       allow_rebase_merge  = true
       allow_squash_merge  = true
@@ -296,7 +296,7 @@ locals {
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
-      delete_branch_on_merge      = false
+      delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "justanother.engineer website source."
       environments = {
@@ -333,7 +333,7 @@ locals {
       web_commit_signoff_required = false
     },
     "sandbox" = {
-      allow_auto_merge    = false
+      allow_auto_merge    = true
       allow_merge_commit  = true
       allow_rebase_merge  = true
       allow_squash_merge  = true
@@ -346,7 +346,7 @@ locals {
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
-      delete_branch_on_merge      = false
+      delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "Playground for internal use."
       environments = {
@@ -380,7 +380,7 @@ locals {
       web_commit_signoff_required = false
     },
     "homebrew-formulae" = {
-      allow_auto_merge    = false
+      allow_auto_merge    = true
       allow_merge_commit  = true
       allow_rebase_merge  = true
       allow_squash_merge  = true
@@ -393,7 +393,7 @@ locals {
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
-      delete_branch_on_merge      = false
+      delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "A Homebrew tap that provides formulae for installing my projects."
       environments = {
@@ -427,7 +427,7 @@ locals {
       web_commit_signoff_required = false
     },
     "scripts" = {
-      allow_auto_merge    = false
+      allow_auto_merge    = true
       allow_merge_commit  = true
       allow_rebase_merge  = true
       allow_squash_merge  = true
@@ -440,7 +440,7 @@ locals {
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
-      delete_branch_on_merge      = false
+      delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "Collection of handy utility scripts."
       environments = {
@@ -474,7 +474,7 @@ locals {
       web_commit_signoff_required = false
     },
     "template" = {
-      allow_auto_merge    = false
+      allow_auto_merge    = true
       allow_merge_commit  = true
       allow_rebase_merge  = true
       allow_squash_merge  = true
@@ -487,7 +487,7 @@ locals {
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
-      delete_branch_on_merge      = false
+      delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "GitHub Repository Template."
       environments = {
@@ -521,7 +521,7 @@ locals {
       web_commit_signoff_required = false
     }
     "repo-sentinel" = {
-      allow_auto_merge    = false
+      allow_auto_merge    = true
       allow_merge_commit  = true
       allow_rebase_merge  = true
       allow_squash_merge  = true
@@ -534,7 +534,7 @@ locals {
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
-      delete_branch_on_merge      = false
+      delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "Scheduled security scanning for third-party repositories."
       environments = {
@@ -568,7 +568,7 @@ locals {
       web_commit_signoff_required = false
     }
     "skills" = {
-      allow_auto_merge    = false
+      allow_auto_merge    = true
       allow_merge_commit  = true
       allow_rebase_merge  = true
       allow_squash_merge  = true
@@ -581,7 +581,7 @@ locals {
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
-      delete_branch_on_merge      = false
+      delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "Agent Skills."
       environments = {
@@ -615,7 +615,7 @@ locals {
       web_commit_signoff_required = false
     }
     "tools" = {
-      allow_auto_merge    = false
+      allow_auto_merge    = true
       allow_merge_commit  = true
       allow_rebase_merge  = true
       allow_squash_merge  = true
@@ -628,7 +628,7 @@ locals {
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
-      delete_branch_on_merge      = false
+      delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "Miscellaneous tools."
       environments = {
@@ -662,7 +662,7 @@ locals {
       web_commit_signoff_required = false
     }
     "ha-eufy-mower-e15" = {
-      allow_auto_merge    = false
+      allow_auto_merge    = true
       allow_merge_commit  = true
       allow_rebase_merge  = true
       allow_squash_merge  = true
@@ -675,7 +675,7 @@ locals {
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
-      delete_branch_on_merge      = false
+      delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "Home Assistant custom integration for the Eufy Robot Lawn Mower E15 (T2880)."
       environments = {
@@ -709,7 +709,7 @@ locals {
       web_commit_signoff_required = false
     }
     "ha-eufy-omni-c20" = {
-      allow_auto_merge    = false
+      allow_auto_merge    = true
       allow_merge_commit  = true
       allow_rebase_merge  = true
       allow_squash_merge  = true
@@ -722,7 +722,7 @@ locals {
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
-      delete_branch_on_merge      = false
+      delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "Home Assistant custom integration for the Eufy Omni C20 (T2280) robot vacuum."
       environments = {
@@ -756,7 +756,7 @@ locals {
       web_commit_signoff_required = false
     }
     "ha-eufy-scale-p2-pro" = {
-      allow_auto_merge    = false
+      allow_auto_merge    = true
       allow_merge_commit  = true
       allow_rebase_merge  = true
       allow_squash_merge  = true
@@ -769,7 +769,7 @@ locals {
         required_status_checks          = local.required_ci_checks
       }
       default_branch              = "main"
-      delete_branch_on_merge      = false
+      delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "Home Assistant custom integration for the Eufy Smart Scale P2 Pro (T9149)."
       environments = {
