@@ -7,8 +7,11 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 3
-    open-pull-requests-limit: 99
+    open-pull-requests-limit: 5
     groups:
+      shared-workflows:
+        patterns:
+          - "jae-labs/.github"
       minor-and-patch:
         update-types:
           - "minor"
@@ -24,7 +27,7 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 3
-    open-pull-requests-limit: 99
+    open-pull-requests-limit: 5
     groups:
       minor-and-patch:
         update-types:
@@ -41,7 +44,7 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 3
-    open-pull-requests-limit: 99
+    open-pull-requests-limit: 5
     groups:
       minor-and-patch:
         update-types:
@@ -58,7 +61,7 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 3
-    open-pull-requests-limit: 99
+    open-pull-requests-limit: 5
     groups:
       minor-and-patch:
         update-types:
@@ -75,7 +78,7 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 3
-    open-pull-requests-limit: 99
+    open-pull-requests-limit: 5
     groups:
       minor-and-patch:
         update-types:
@@ -92,7 +95,7 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 3
-    open-pull-requests-limit: 99
+    open-pull-requests-limit: 5
     groups:
       minor-and-patch:
         update-types:
@@ -109,7 +112,7 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 3
-    open-pull-requests-limit: 99
+    open-pull-requests-limit: 5
     groups:
       minor-and-patch:
         update-types:
@@ -126,7 +129,7 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 3
-    open-pull-requests-limit: 99
+    open-pull-requests-limit: 5
     groups:
       minor-and-patch:
         update-types:
