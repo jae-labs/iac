@@ -12,7 +12,7 @@ on:
 
 jobs:
   apply:
-    uses: jae-labs/.github/.github/workflows/reusable-cd-terraform-apply.yml@main
+    uses: jae-labs/.github/.github/workflows/repo-terraform-apply.yml@main
     with:
       module-path: tailscale
       provider-token-name: TAILSCALE_API_KEY
