@@ -10,10 +10,12 @@ Cancelled, skipped and manual runs, and CI that never starts, are excluded.
 Job events remain diagnostic, not SLO observations. Verify counts and types
 against GitHub before interpreting budgets or adding an alert recipient.
 
-Keep the historic datasets and objectives until the new measurement is
-verified. Do not deploy the obsolete webhook, ledger, or custom exporter.
-Delete superseded SLOs only after review of the exact Terraform plan; retain
-historical datasets and their delete protection.
+The retired PR feedback datasets and schema remain managed and delete-protected;
+their obsolete SLIs and SLOs are removed. No separate collector is needed.
+Job dashboards select root events with `job.status` present, retaining historical
+job telemetry without a signal field. Workflow observations use
+`ci.signal = workflow` and `ci.workflow.elapsed_ms`. Coverage diagnostics exclude
+workflow events but retain roots without job status to expose instrumentation gaps.
 
 CI exists to give a developer a trustworthy verdict on a revision. A failing
 test can be the right verdict. A missing, late, or inconclusive verdict is a
