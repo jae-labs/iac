@@ -250,6 +250,13 @@ resource "honeycombio_flexible_board" "ci_diagnostics" {
       pipeline_scorecard          = { x = 0, y = 35, w = 12, h = 7, style = "table", chart = "default" }
       job_success_rate_over_time  = { x = 0, y = 42, w = 6, h = 6, style = "graph", chart = "line" }
       ci_minutes_by_repository_os = { x = 6, y = 42, w = 6, h = 6, style = "combo", chart = "stacked" }
+      job_runs                    = { x = 0, y = 48, w = 3, h = 4, style = "graph", chart = "stat" }
+      job_success_rate            = { x = 3, y = 48, w = 3, h = 4, style = "graph", chart = "stat" }
+      failed_jobs_on_main         = { x = 6, y = 48, w = 3, h = 4, style = "graph", chart = "stat" }
+      ci_minutes                  = { x = 9, y = 48, w = 3, h = 4, style = "graph", chart = "stat" }
+      job_runs_by_repository      = { x = 0, y = 52, w = 6, h = 8, style = "combo", chart = "stacked" }
+      p95_duration_by_workflow    = { x = 6, y = 52, w = 6, h = 8, style = "combo", chart = "line" }
+      failed_and_cancelled_jobs   = { x = 0, y = 60, w = 12, h = 8, style = "combo", chart = "stacked" }
     }
     content {
       type = "query"
