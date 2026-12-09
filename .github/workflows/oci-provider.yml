@@ -1,4 +1,4 @@
-name: "OCI Provider"
+name: OCI provider
 # Apply is path-filtered to oci/**; edits to this file alone do not trigger an apply.
 
 permissions:
