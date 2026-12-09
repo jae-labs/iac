@@ -236,7 +236,7 @@ locals {
       name        = "Observed workflow attempts over time"
       description = "Emitted workflow events in 12-hour buckets. A quiet period can reflect either low activity or missing telemetry."
       query_style = "graph"
-      chart_type  = "line"
+      chart_type  = "tsbar"
     }
     runner_start_wait = {
       json        = data.honeycombio_query_specification.ci_runner_start_wait.json
@@ -253,6 +253,18 @@ locals {
       chart_type  = "default"
     }
   }
+}
+
+locals {
+  ci_overview_positions = {
+    eligible_count = { x = 8, y = 0, w = 4, h = 4 }
+    outcomes       = { x = 0, y = 5, w = 8, h = 6 }
+    volume         = { x = 0, y = 11, w = 6, h = 6 }
+    duration       = { x = 6, y = 11, w = 6, h = 6 }
+    failures       = { x = 0, y = 17, w = 6, h = 6 }
+    slow_workflows = { x = 6, y = 17, w = 6, h = 6 }
+  }
+  ci_overview_slo_x = { success = 0, speed = 4 }
 }
 
 resource "honeycombio_query" "ci_reliability" {
@@ -279,8 +291,14 @@ resource "honeycombio_flexible_board" "ci_reliability" {
 
   panel {
     type = "text"
+    position {
+      x_coordinate = 0
+      y_coordinate = 4
+      width        = 12
+      height       = 1
+    }
     text_panel {
-      content = "One emitted completed CI attempt is one observation. Cancelled attempts are diagnostic only; CI that never starts is excluded. No Events is not evidence of health. Inspect source runs and CI job diagnostics."
+      content = "One emitted completed CI attempt is one observation. Cancelled attempts are diagnostic only; CI that never starts is excluded. No Events is not evidence of health. [CI job diagnostics](https://ui.honeycomb.io/jae/environments/prod/board/mVArsGbhuzY)"
     }
   }
 
@@ -288,6 +306,12 @@ resource "honeycombio_flexible_board" "ci_reliability" {
     for_each = honeycombio_slo.ci_observed
     content {
       type = "slo"
+      position {
+        x_coordinate = local.ci_overview_slo_x[panel.key]
+        y_coordinate = 0
+        width        = 4
+        height       = 4
+      }
       slo_panel {
         slo_id = panel.value.id
       }
@@ -295,19 +319,46 @@ resource "honeycombio_flexible_board" "ci_reliability" {
   }
 
   dynamic "panel" {
-    for_each = local.ci_reliability_queries
+    for_each = local.ci_overview_positions
     content {
       type = "query"
+      position {
+        x_coordinate = panel.value.x
+        y_coordinate = panel.value.y
+        width        = panel.value.w
+        height       = panel.value.h
+      }
       query_panel {
         query_id            = honeycombio_query.ci_reliability[panel.key].id
         query_annotation_id = honeycombio_query_annotation.ci_reliability[panel.key].id
-        query_style         = panel.value.query_style
+        query_style         = local.ci_reliability_queries[panel.key].query_style
 
         visualization_settings {
           chart {
             chart_index = 0
-            chart_type  = panel.value.chart_type
+            chart_type  = local.ci_reliability_queries[panel.key].chart_type
           }
+        }
+      }
+    }
+  }
+
+  panel {
+    type = "query"
+    position {
+      x_coordinate = 8
+      y_coordinate = 5
+      width        = 4
+      height       = 6
+    }
+    query_panel {
+      query_id            = honeycombio_query.ci_reliability["outcomes"].id
+      query_annotation_id = honeycombio_query_annotation.ci_reliability["outcomes"].id
+      query_style         = "combo"
+      visualization_settings {
+        chart {
+          chart_index = 0
+          chart_type  = "cpie"
         }
       }
     }
