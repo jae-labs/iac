@@ -53,6 +53,37 @@ data "honeycombio_query_specification" "ci_workflow_duration" {
   granularity = 43200
 }
 
+data "honeycombio_query_specification" "ci_workflow_outcome_share" {
+  calculation {
+    op = "COUNT"
+  }
+  filter {
+    column = "ci.signal"
+    op     = "="
+    value  = "workflow"
+  }
+  filter {
+    column = "ci.workflow.result"
+    op     = "exists"
+  }
+  breakdowns = ["ci.workflow.result"]
+  time_range = local.board_time_range
+}
+
+resource "honeycombio_query" "ci_workflow_outcome_share" {
+  dataset    = local.board_dataset
+  query_json = data.honeycombio_query_specification.ci_workflow_outcome_share.json
+
+  depends_on = [honeycombio_dataset.datasets]
+}
+
+resource "honeycombio_query_annotation" "ci_workflow_outcome_share" {
+  dataset     = local.board_dataset
+  query_id    = honeycombio_query.ci_workflow_outcome_share.id
+  name        = "Observed workflow outcome share"
+  description = "Share of emitted workflow events with a result over seven days; cancellations are included. Missing results and missing events are excluded."
+}
+
 data "honeycombio_query_specification" "ci_eligible_count" {
   calculation {
     op = "COUNT"
@@ -352,8 +383,8 @@ resource "honeycombio_flexible_board" "ci_reliability" {
       height       = 6
     }
     query_panel {
-      query_id            = honeycombio_query.ci_reliability["outcomes"].id
-      query_annotation_id = honeycombio_query_annotation.ci_reliability["outcomes"].id
+      query_id            = honeycombio_query.ci_workflow_outcome_share.id
+      query_annotation_id = honeycombio_query_annotation.ci_workflow_outcome_share.id
       query_style         = "combo"
       visualization_settings {
         chart {
