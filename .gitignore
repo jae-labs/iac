@@ -17,14 +17,27 @@ override.tf.json
 *_override.tf.json
 .terraformrc
 terraform.rc
+.terraform.lock.hcl.local
 
-# Local tooling
+# Local tooling and editors
 .DS_Store
+Thumbs.db
 .vscode/
+.idea/
+*.swp
+*.swo
+*.log
 
 # Secrets
 .env
 .env.*
 !.env.example
 *.pem
+*.key
 *-sa-key.json
+.doppler/
+
+# Agent and AI tooling state
+.claude/
+.codex/
+.antigravitycli/
