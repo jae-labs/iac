@@ -1,4 +1,5 @@
-# Retain protected legacy datasets and their schema; no active readers or producers.
+# Disable Honeycomb deletion protection before the approved dataset retirement.
+# Terraform prevent_destroy remains until the removal change is reviewed.
 locals {
   pr_analytics_dataset        = "pr-analytics"
   ci_feedback_preview_dataset = "gha-ci-pr-feedback-preview"
@@ -7,7 +8,7 @@ locals {
 resource "honeycombio_dataset" "pr_analytics" {
   name             = local.pr_analytics_dataset
   description      = "Retired PR Analytics dataset retained for historical reference. Active CI objectives use gha-builds."
-  delete_protected = true
+  delete_protected = false
 
   lifecycle {
     prevent_destroy = true
@@ -40,7 +41,7 @@ resource "honeycombio_column" "pr_analytics_result" {
 resource "honeycombio_dataset" "ci_feedback_preview" {
   name             = local.ci_feedback_preview_dataset
   description      = "Retired PR feedback preview retained for historical reference. Active CI objectives use gha-builds."
-  delete_protected = true
+  delete_protected = false
 
   lifecycle {
     prevent_destroy = true
