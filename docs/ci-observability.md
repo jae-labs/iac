@@ -2,9 +2,9 @@
 
 ## Observed CI objectives
 
-The canonical dataset is `gha-builds`. A trusted workflow-run notification
-uses Buildevents to emit one result per completed CI attempt, independently
-of the required CI Gate. CI Success targets 99% successful attempts; CI
+The canonical dataset is `gha-builds`. A trusted workflow-run notification uses the shared telemetry publisher to
+emit workflow and job events after completion, independently of the required
+CI Gate. CI Success targets 99% successful attempts; CI
 Speed targets 95% of attempts ending within ten minutes. Both use 28 days.
 Cancelled attempts are recorded for diagnostics but excluded from both SLOs.
 Skipped and manual runs, and CI that never starts, are excluded.
@@ -55,10 +55,10 @@ budget; use a clear action, such as investigating a failed verified deploy.
 
 ## Diagnostics: find what delayed the gate
 
-The current `gha-builds` events represent jobs. They show when a job was slow
-or did not succeed, on instrumented runs only. A review of the main CI workflow
-in each of the 16 JAE Labs repos found direct Buildevents wiring in 10; even
-there it is conditional, so this is not data coverage. These events are neither an eligibility
+The `gha-builds` dataset contains observed workflow and job events. Job events
+show when an instrumented job was slow or did not succeed; they are not proof
+of complete coverage. Job creation-to-start is a waiting-time proxy, not a
+verified runner queue duration. These events are neither an eligibility
 ledger nor a workflow critical path. Turn to GitHub for queue time and each
 job's dependencies. For worker jobs whose completion directly gates a required
 check, compare when they finished rather than adding up parallel durations.
