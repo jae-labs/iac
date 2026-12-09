@@ -1,5 +1,5 @@
 # Diagnostic tables for gha-builds. The unit is an emitted job root, not a workflow.
-# Keep these new objects separate from the imported GHA Buildevents board.
+# These queries support the CI job diagnostics board.
 data "honeycombio_query_specification" "ci_job_latency" {
   calculated_field {
     name       = "job_seconds"
@@ -194,8 +194,9 @@ resource "honeycombio_query_annotation" "ci_diagnostics" {
 }
 
 resource "honeycombio_flexible_board" "ci_diagnostics" {
-  name = "CI job diagnostics"
-  tags = { area = "ci" }
+  name        = "CI job diagnostics"
+  description = "Investigate observed CI job outcomes, duration, runner OS and creation-to-start waiting, with links to source runs."
+  tags        = { area = "ci" }
 
   dynamic "panel" {
     for_each = local.ci_diagnostics
