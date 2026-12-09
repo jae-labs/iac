@@ -1,28 +1,39 @@
 # AGENTS.md
 
-This repository is organized into flat, independent Terraform roots. For any domain-specific documentation, state models, providers, or workflows, agents MUST read the documentation in [docs/](docs/).
+## Overview
+
+Infrastructure-as-Code repository for `jae-labs`, organized into flat, independent Terraform provider roots (`cloudflare/`, `doppler/`, `github/`, `honeycomb/`, `oci/`, `sentry/`, `tailscale/`). Each provider root has isolated remote state in a PostgreSQL backend (Supabase) with its own schema, and merges to `main` trigger path-filtered applies for only the affected provider root.
 
 ## Commands
 
-- Install git hooks: `lefthook install`
-- Run pre-commit checks: `lefthook run pre-commit`
+```bash
+lefthook install                     # Install local Git hooks (lefthook.yml)
+lefthook run pre-commit              # Run local format, lint, and secrets checks
+make ci                              # Run repo-level CI validation
+cd <provider> && doppler run -- terraform plan
+```
 
-## Docs Map
+## Agent Workflow & Rules
 
-- Backend layout and root conventions: [docs/architecture.md](docs/architecture.md)
-- Provider configurations and conventions: [docs/providers.md](docs/providers.md)
-- CI/CD workflows and apply triggers: [docs/ci-cd.md](docs/ci-cd.md)
+- **Plan only, never apply locally**: Run `terraform plan` for verification. Applies happen via CI (`*-provider.yml` → `repo-terraform-apply.yml@main`) on merge to `main`.
+- **Use Doppler for secrets**: Wrap local Terraform invocations with `doppler run --` so credentials and `PG_CONN_STR` are injected.
+- **Keep changes scoped**: Edit only the provider root(s) the task requires; avoid cross-root drive-by changes.
+- **Ask before acting on ambiguity**: If a request is unclear, destructive, or changes a schema-managed `locals.tf` key/path, stop and ask.
 
-## Agent Workflow
+## Engineering Principles & Org Standards
 
-Hard rules for any agent making changes in this repo:
+This repository follows the shared `jae-labs` engineering principles and baseline standards:
 
-- **Read the docs first.** Always refer to [docs/](docs/) to understand the backend layout, provider-root conventions, and CI/CD triggers.
-- **Plan only, never apply.** Run `terraform plan` for verification. Do not run `terraform apply` locally. Applies happen via CI on merge to `main`.
-- **Use Doppler for secrets.** Wrap every Terraform invocation with `doppler run --` so secrets are injected.
-- **PR & CI required.** All code changes must go through a pull request with passing CI checks; merge only after CI passes.
-- **No commits, no PRs.** Do not `git commit`, `git push`, or open pull requests unless the user explicitly asks for that step in the current turn. Stage nothing, push nothing.
-- **Keep changes scoped.** Edit only the provider root(s) the task requires. Cross-root drive-by changes are not acceptable.
-- **Keep docs, tests, & CI updated and check for drift.** Every time code changes, scan and update affected docs, tests, and CI/lefthook workflows in the same change. Make sure to run `lefthook run pre-commit` to validate.
-- **Keep tools and docs fresh.** Always check provider/vendor docs, and always aim for the latest stable versions of tools.
-- **Ask before acting on ambiguity.** If a request is unclear, the change is destructive, or a schema-managed locals key/path would change, stop and ask the user. Do not guess.
+- **Principles**:
+  - **Reusability**: Centralize shared CI/CD, security, auditing, and telemetry in `jae-labs/.github` (`@main`); keep consumer workflows thin and declarative.
+  - **Predictability**: Pin toolchains, lockfiles, and third-party action commit SHAs; fail closed on missing checks or ambiguous inputs.
+  - **Consistency**: Keep `README.md` structure (title, badges, overview, quick start, contributing, agent notes, license), `Makefile` (`make ci`), `lefthook.yml`, `.gitignore`, `CODEOWNERS` (`* @jae-labs/maintainers`), `.markdownlint-cli2.yaml`, and daily grouped `.github/dependabot.yml` aligned across `jae-labs`.
+  - **Idempotency**: Scripts, hooks, builds, and CI steps must produce the same result on re-run without side effects.
+  - **Correctness**: All changes go through pull requests with passing `CI Gate` (`ci-gate-results@main`) and strict branch protection; never bypass checks.
+  - **Simplicity**: Avoid unnecessary abstractions, dead code, comments in workflow YAML files, and standalone `docs/` folders outside complex multi-service projects (`jobpulse`).
+- **Central `.github` CI/CD**: `jae-labs/.github` hosts org-wide community health files (`profile/`, `CODEOWNERS`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`) and shared `reusable-{ci,cd,ops}-*.yml` / `repo-*.yml` workflows. Consumer repos keep the 5 canonical callers (`ci.yml`, `ci-telemetry.yml`, `dependabot-auto-merge.yml`, `license-report.yml`, `security-advisory.yml`) with `permissions: {}`, `pull_request.types: [opened, synchronize, reopened, ready_for_review]` (no `edited`), `concurrency.cancel-in-progress: ${{ github.event_name == 'pull_request' }}`, path-filtered change detection, and zero comments in workflow YAML files.
+- **Repo Basics**:
+  - Run `lefthook install` to enable local pre-commit checks (`markdownlint-cli2`, `actionlint`, `gitleaks`, plus ecosystem linters).
+  - Keep `.gitignore` tailored to the repo's stack (build artifacts, caches, OS/IDE files, `.env*` with `!.env.example`, AI tooling state).
+  - Never commit secrets; use Doppler or GitHub Secrets for runtime credentials.
+  - Squash-merge PRs (branches auto-delete on merge) and keep `AGENTS.md`, `README.md`, and `Makefile` in sync when structure or commands change.

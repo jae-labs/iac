@@ -99,13 +99,11 @@ Each provider root declares its Terraform and provider constraints in `terraform
 - GitHub Actions runs format, lint, and validation checks on pull requests.
 - Merges to `main` trigger path-filtered applies for only the affected provider root.
 
-Architecture, state layout, and repo structure live in [docs/architecture.md](docs/architecture.md). Provider-root conventions live in [docs/providers.md](docs/providers.md).
 
 ## Quick Start
 
 ### Prerequisites
 
-- [mise](https://mise.jdx.dev/) for managing tool versions (`terraform`, `tflint`, `lefthook`, `actionlint`, `gitleaks`, `ratchet`)
 - [Doppler CLI](https://docs.doppler.com/docs/install-cli) for secrets injection
 - `PG_CONN_STR` pointing to the Terraform PostgreSQL backend (hosted on Supabase)
 - Provider credentials (injected via Doppler for local development):
@@ -148,14 +146,6 @@ for root in github cloudflare doppler honeycomb oci tailscale sentry; do
   )
 done
 ```
-
-## Documentation
-
-| Document | Description |
-|---|---|
-| [docs/architecture.md](docs/architecture.md) | Repository layout, state model, apply flow |
-| [docs/providers.md](docs/providers.md) | Generic provider-root model, `locals.tf` |
-| [docs/ci-cd.md](docs/ci-cd.md) | GitHub Actions workflows and secrets |
 
 ## Contributing
 

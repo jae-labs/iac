@@ -1,5 +1,4 @@
 name: Honeycomb provider
-# Apply is path-filtered to honeycomb/**; edits to this file alone do not trigger an apply.
 
 permissions:
   contents: read
