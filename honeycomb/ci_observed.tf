@@ -44,20 +44,18 @@ resource "honeycombio_slo" "ci_observed" {
   tags              = { area = "ci", dataset = "gha-builds" }
 }
 
-variable "ci_observed_burn_alert_recipient_id" {
-  description = "Existing verified Honeycomb recipient ID. Leave empty until observed telemetry and routing are validated."
-  type        = string
-  default     = ""
+resource "honeycombio_slack_recipient" "ci_alerts" {
+  channel = "C0CKC6H6AC8"
 }
 
 resource "honeycombio_burn_alert" "ci_observed" {
-  for_each           = trimspace(var.ci_observed_burn_alert_recipient_id) != "" ? honeycombio_slo.ci_observed : {}
+  for_each           = honeycombio_slo.ci_observed
   slo_id             = each.value.id
   alert_type         = "exhaustion_time"
   exhaustion_minutes = 480
   description        = "Observed CI budget projected to exhaust in eight hours. Inspect CI job diagnostics and source runs."
 
   recipient {
-    id = var.ci_observed_burn_alert_recipient_id
+    id = honeycombio_slack_recipient.ci_alerts.id
   }
 }
