@@ -218,6 +218,61 @@ resource "honeycombio_flexible_board" "ci_diagnostics" {
     }
   }
 
+  dynamic "panel" {
+    for_each = {
+      runner_start_wait = { x = 0, y = 23, w = 12, h = 6 }
+      macos_duration    = { x = 0, y = 29, w = 12, h = 6 }
+    }
+    content {
+      type = "query"
+      position {
+        x_coordinate = panel.value.x
+        y_coordinate = panel.value.y
+        width        = panel.value.w
+        height       = panel.value.h
+      }
+      query_panel {
+        query_id            = honeycombio_query.ci_reliability[panel.key].id
+        query_annotation_id = honeycombio_query_annotation.ci_reliability[panel.key].id
+        query_style         = local.ci_reliability_queries[panel.key].query_style
+        visualization_settings {
+          chart {
+            chart_index = 0
+            chart_type  = local.ci_reliability_queries[panel.key].chart_type
+          }
+        }
+      }
+    }
+  }
+
+  dynamic "panel" {
+    for_each = {
+      pipeline_scorecard          = { x = 0, y = 35, w = 12, h = 7, style = "table", chart = "default" }
+      job_success_rate_over_time  = { x = 0, y = 42, w = 6, h = 6, style = "graph", chart = "line" }
+      ci_minutes_by_repository_os = { x = 6, y = 42, w = 6, h = 6, style = "combo", chart = "stacked" }
+    }
+    content {
+      type = "query"
+      position {
+        x_coordinate = panel.value.x
+        y_coordinate = panel.value.y
+        width        = panel.value.w
+        height       = panel.value.h
+      }
+      query_panel {
+        query_id            = honeycombio_query.board[panel.key].id
+        query_annotation_id = honeycombio_query_annotation.board[panel.key].id
+        query_style         = panel.value.style
+        visualization_settings {
+          chart {
+            chart_index = 0
+            chart_type  = panel.value.chart
+          }
+        }
+      }
+    }
+  }
+
   panel {
     type = "text"
 
@@ -233,7 +288,7 @@ resource "honeycombio_flexible_board" "ci_diagnostics" {
         ## Investigate CI jobs, not workflow uptime
         1. **Check the sample.** These are emitted job roots over seven days. Retries can contribute more than once. Compare to the matching jobs in GitHub Actions; a missing repository or an empty table does not mean healthy.
         2. **Choose a comparable job.** P50 is typical execution time; P95 shows the tail. Groups below 20 successful timed observations are hidden only in the latency table. Widen the time range or inspect individual runs for rare jobs. A percentile is not a target.
-        3. **Find the cause.** For a slow or non-successful job, compare its GitHub Actions steps with a normal run of the same job, runner OS and branch. Verify queue delay, dependency setup, tests, cancellation or runner failure from timings and logs. These panels do not measure queue time, end-to-end feedback or the critical path and do not spend an error budget.
+        3. **Find the cause.** Compare slow or non-successful jobs with similar GitHub Actions runs. Creation-to-start is a waiting-time proxy, not verified runner queue time. These panels do not measure end-to-end feedback or the critical path. Job success rates include cancellations and are not the workflow SLO.
       EOT
       )
     }
