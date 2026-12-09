@@ -318,7 +318,7 @@ resource "honeycombio_query_annotation" "ci_reliability" {
 
 resource "honeycombio_flexible_board" "ci_reliability" {
   name        = "CI Reliability"
-  description = "Observed CI objectives on gha-builds. Use CI job diagnostics to investigate runner and job behavior."
+  description = "Overview of observed CI workflow objectives, outcomes and duration. Use CI job diagnostics to investigate jobs and runners."
 
   panel {
     type = "text"
