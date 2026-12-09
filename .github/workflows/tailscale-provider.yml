@@ -1,4 +1,4 @@
-name: "Tailscale Provider"
+name: Tailscale provider
 # Apply is path-filtered to tailscale/**; edits to this file alone do not trigger an apply.
 
 permissions:
