@@ -11,8 +11,8 @@ Skipped and manual runs, and CI that never starts, are excluded.
 Job events remain diagnostic, not SLO observations. Verify counts and types
 against GitHub before interpreting budgets or adding an alert recipient.
 
-The retired PR feedback datasets and schema remain managed and delete-protected;
-their obsolete SLIs and SLOs are removed. No separate collector is needed.
+The retired PR feedback datasets, schema, and obsolete SLIs and SLOs have been
+removed. No separate collector is needed.
 Job dashboards select root events with `job.status` present, retaining historical
 job telemetry without a signal field. Workflow observations use
 `ci.signal = workflow` and `ci.workflow.elapsed_ms`. Coverage diagnostics exclude
