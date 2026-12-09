@@ -44,18 +44,25 @@ resource "honeycombio_slo" "ci_observed" {
   tags              = { area = "ci", dataset = "gha-builds" }
 }
 
+variable "ci_slack_burn_alerts_enabled" {
+  description = "Enable after the Honeycomb Slack integration and channel access are verified."
+  type        = bool
+  default     = false
+}
+
 resource "honeycombio_slack_recipient" "ci_alerts" {
+  count   = var.ci_slack_burn_alerts_enabled ? 1 : 0
   channel = "C0CKC6H6AC8"
 }
 
 resource "honeycombio_burn_alert" "ci_observed" {
-  for_each           = honeycombio_slo.ci_observed
+  for_each           = var.ci_slack_burn_alerts_enabled ? honeycombio_slo.ci_observed : {}
   slo_id             = each.value.id
   alert_type         = "exhaustion_time"
   exhaustion_minutes = 480
   description        = "Observed CI budget projected to exhaust in eight hours. Inspect CI job diagnostics and source runs."
 
   recipient {
-    id = honeycombio_slack_recipient.ci_alerts.id
+    id = honeycombio_slack_recipient.ci_alerts[0].id
   }
 }
