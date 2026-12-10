@@ -72,7 +72,7 @@ Each provider root declares its Terraform and provider constraints in `terraform
     </td>
     <td align="center" valign="middle" width="110" height="110">
       <a href="https://www.pulumi.com/">
-        <img src="https://cdn.simpleicons.org/pulumi/8A3391" width="48" height="48" alt="Supabase" /><br />
+        <img src="https://cdn.simpleicons.org/pulumi/8A3391" width="48" height="48" alt="Pulumi" /><br />
         <sub><b>Pulumi</b></sub>
       </a>
     </td>
