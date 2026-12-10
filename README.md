@@ -71,9 +71,9 @@ Each provider root declares its Terraform and provider constraints in `terraform
       </a>
     </td>
     <td align="center" valign="middle" width="110" height="110">
-      <a href="https://supabase.com">
-        <img src="https://cdn.simpleicons.org/supabase/3ECF8E" width="48" height="48" alt="Supabase" /><br />
-        <sub><b>Supabase</b></sub>
+      <a href="https://www.pulumi.com/">
+        <img src="https://cdn.simpleicons.org/pulumi/8A3391" width="48" height="48" alt="Supabase" /><br />
+        <sub><b>Pulumi</b></sub>
       </a>
     </td>
   </tr>
@@ -94,7 +94,7 @@ Each provider root declares its Terraform and provider constraints in `terraform
 
 ## How it works
 
-- Each provider root has isolated remote state in a PostgreSQL database (hosted on Supabase) with its own backend schema.
+- Each provider root has isolated Terraform state in a Pulumi Cloud stack.
 - All domains (`github/`, `cloudflare/`, `doppler/`, `honeycomb/`, `oci/`, `sentry/`, and `tailscale/`) are flat and self-contained Terraform roots.
 - GitHub Actions runs format, lint, and validation checks on pull requests.
 - Merges to `main` trigger path-filtered applies for only the affected provider root.
@@ -105,7 +105,7 @@ Each provider root declares its Terraform and provider constraints in `terraform
 ### Prerequisites
 
 - [Doppler CLI](https://docs.doppler.com/docs/install-cli) for secrets injection
-- `PG_CONN_STR` pointing to the Terraform PostgreSQL backend (hosted on Supabase)
+- `PULUMI_ACCESS_TOKEN` containing a Pulumi Cloud access token for the Terraform backend
 - Provider credentials (injected via Doppler for local development):
   - GitHub: `GITHUB_TOKEN`
   - Cloudflare: `CLOUDFLARE_API_TOKEN`
@@ -126,9 +126,9 @@ Run any provider root locally:
 
 ```bash
 cd github
-doppler run -- terraform init
-doppler run -- terraform plan
-doppler run -- terraform apply
+doppler run -- sh -c 'export TF_TOKEN_tf_pulumi_com="$PULUMI_ACCESS_TOKEN"; terraform init'
+doppler run -- sh -c 'export TF_TOKEN_tf_pulumi_com="$PULUMI_ACCESS_TOKEN"; terraform plan'
+doppler run -- sh -c 'export TF_TOKEN_tf_pulumi_com="$PULUMI_ACCESS_TOKEN"; terraform apply'
 ```
 
 Swap `github` for `cloudflare`, `doppler`, `honeycomb`, `oci`, `tailscale`, or `sentry` as needed.

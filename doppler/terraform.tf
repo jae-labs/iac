@@ -8,7 +8,12 @@ terraform {
     }
   }
 
-  backend "pg" {
-    schema_name = "doppler"
+  backend "remote" {
+    hostname     = "tf.pulumi.com"
+    organization = "luiz1361-gmail-com"
+
+    workspaces {
+      name = "terraform-doppler_prod"
+    }
   }
 }

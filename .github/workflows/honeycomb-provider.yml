@@ -17,5 +17,6 @@ jobs:
       provider-token-name: HONEYCOMB_API_KEY
     secrets:
       PG_CONN_STR: ${{ secrets.PG_CONN_STR }}
+      PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
       HONEYCOMB_API_KEY: ${{ secrets.HONEYCOMB_API_KEY }}
       PROVIDER_TOKEN: ${{ secrets.PROVIDER_TOKEN }}
