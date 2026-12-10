@@ -2,7 +2,7 @@
 
 ## Overview
 
-Infrastructure-as-Code repository for `jae-labs`, organized into flat, independent Terraform provider roots (`cloudflare/`, `doppler/`, `github/`, `honeycomb/`, `oci/`, `sentry/`, `tailscale/`). Each provider root has isolated remote state in a PostgreSQL backend (Supabase) with its own schema, and merges to `main` trigger path-filtered applies for only the affected provider root.
+Infrastructure-as-Code repository for `jae-labs`, organized into flat, independent Terraform provider roots (`cloudflare/`, `doppler/`, `github/`, `honeycomb/`, `oci/`, `sentry/`, `tailscale/`). Each provider root has isolated remote state in a Pulumi Cloud backend with its own stack, and merges to `main` trigger path-filtered applies for only the affected provider root.
 
 ## Commands
 
@@ -16,7 +16,7 @@ cd <provider> && doppler run -- terraform plan
 ## Agent Workflow & Rules
 
 - **Plan only, never apply locally**: Run `terraform plan` for verification. Applies happen via CI (`*-provider.yml` → `repo-terraform-apply.yml@main`) on merge to `main`.
-- **Use Doppler for secrets**: Wrap local Terraform invocations with `doppler run --` so credentials and `PG_CONN_STR` are injected.
+- **Use Doppler for secrets**: Wrap local Terraform invocations with `doppler run --` so provider credentials and `TF_TOKEN_TF_PULUMI_COM` are injected.
 - **Keep changes scoped**: Edit only the provider root(s) the task requires; avoid cross-root drive-by changes.
 - **Ask before acting on ambiguity**: If a request is unclear, destructive, or changes a schema-managed `locals.tf` key/path, stop and ask.
 

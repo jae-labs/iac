@@ -8,7 +8,12 @@ terraform {
     }
   }
 
-  backend "pg" {
-    schema_name = "tailscale"
+  backend "remote" {
+    hostname     = "tf.pulumi.com"
+    organization = "luiz1361-gmail-com"
+
+    workspaces {
+      name = "terraform-tailscale_prod"
+    }
   }
 }

@@ -8,7 +8,12 @@ terraform {
     }
   }
 
-  backend "pg" {
-    schema_name = "honeycomb"
+  backend "remote" {
+    hostname     = "tf.pulumi.com"
+    organization = "luiz1361-gmail-com"
+
+    workspaces {
+      name = "terraform-honeycomb_prod"
+    }
   }
 }

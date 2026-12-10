@@ -15,4 +15,5 @@ jobs:
     uses: jae-labs/.github/.github/workflows/repo-terraform-honeycomb-diagnose.yml@main
     secrets:
       PG_CONN_STR: ${{ secrets.PG_CONN_STR }}
+      TF_TOKEN_TF_PULUMI_COM: ${{ secrets.TF_TOKEN_TF_PULUMI_COM }}
       HONEYCOMB_API_KEY: ${{ secrets.HONEYCOMB_API_KEY }}

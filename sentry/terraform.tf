@@ -8,7 +8,12 @@ terraform {
     }
   }
 
-  backend "pg" {
-    schema_name = "sentry"
+  backend "remote" {
+    hostname     = "tf.pulumi.com"
+    organization = "luiz1361-gmail-com"
+
+    workspaces {
+      name = "terraform-sentry_prod"
+    }
   }
 }
