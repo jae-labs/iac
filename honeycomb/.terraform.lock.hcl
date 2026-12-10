@@ -6,6 +6,7 @@ provider "registry.terraform.io/honeycombio/honeycombio" {
   constraints = "~> 0.58.0"
   hashes = [
     "h1:/j54sx+tAoHxUU3HQQ8wPSXa3+VAEuV3Vr18SF5KkRQ=",
+    "h1:0HRq8f+Q4fbtbIkcKayOQSpixAWdHGh2ANlyM+5pt6k=",
     "zh:334e8a955daa2983c2307b336b8bba9665d0dac45aa9983e81d151db1bce981f",
     "zh:335081cd8bcbd42965a57ad477d43081056ce28c2035f925f0a5b8bb59a8c0bf",
     "zh:416f39cb235c784cc01c122c29e771315c0ca1e108c86dc1c131b855e05cbe7c",
