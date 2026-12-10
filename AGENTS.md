@@ -10,13 +10,13 @@ Infrastructure-as-Code repository for `jae-labs`, organized into flat, independe
 lefthook install                     # Install local Git hooks (lefthook.yml)
 lefthook run pre-commit              # Run local format, lint, and secrets checks
 make ci                              # Run repo-level CI validation
-cd <provider> && doppler run -- sh -c 'export TF_TOKEN_tf_pulumi_com="$PULUMI_ACCESS_TOKEN"; terraform plan'
+cd <provider> && doppler run -- terraform plan
 ```
 
 ## Agent Workflow & Rules
 
 - **Plan only, never apply locally**: Run `terraform plan` for verification. Applies happen via CI (`*-provider.yml` → `repo-terraform-apply.yml@main`) on merge to `main`.
-- **Use Doppler for secrets**: Wrap local Terraform invocations with `doppler run --` so provider credentials and `PULUMI_ACCESS_TOKEN` are injected.
+- **Use Doppler for secrets**: Wrap local Terraform invocations with `doppler run --` so provider credentials and `TF_TOKEN_TF_PULUMI_COM` are injected.
 - **Keep changes scoped**: Edit only the provider root(s) the task requires; avoid cross-root drive-by changes.
 - **Ask before acting on ambiguity**: If a request is unclear, destructive, or changes a schema-managed `locals.tf` key/path, stop and ask.
 

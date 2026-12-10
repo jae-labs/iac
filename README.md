@@ -105,7 +105,8 @@ Each provider root declares its Terraform and provider constraints in `terraform
 ### Prerequisites
 
 - [Doppler CLI](https://docs.doppler.com/docs/install-cli) for secrets injection
-- `PULUMI_ACCESS_TOKEN` containing a Pulumi Cloud access token for the Terraform backend
+- `TF_TOKEN_TF_PULUMI_COM` containing a Pulumi Cloud access token for local Terraform authentication
+- `PULUMI_ACCESS_TOKEN` synced to GitHub Actions for CI authentication
 - Provider credentials (injected via Doppler for local development):
   - GitHub: `GITHUB_TOKEN`
   - Cloudflare: `CLOUDFLARE_API_TOKEN`
@@ -126,9 +127,9 @@ Run any provider root locally:
 
 ```bash
 cd github
-doppler run -- sh -c 'export TF_TOKEN_tf_pulumi_com="$PULUMI_ACCESS_TOKEN"; terraform init'
-doppler run -- sh -c 'export TF_TOKEN_tf_pulumi_com="$PULUMI_ACCESS_TOKEN"; terraform plan'
-doppler run -- sh -c 'export TF_TOKEN_tf_pulumi_com="$PULUMI_ACCESS_TOKEN"; terraform apply'
+doppler run -- terraform init
+doppler run -- terraform plan
+doppler run -- terraform apply
 ```
 
 Swap `github` for `cloudflare`, `doppler`, `honeycomb`, `oci`, `tailscale`, or `sentry` as needed.
