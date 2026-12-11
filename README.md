@@ -44,8 +44,6 @@ Each provider root declares its Terraform and provider constraints in `terraform
         <sub><b>Doppler</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="middle" width="110" height="110">
       <a href="https://oracle.com">
         <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/oracle/oracle-original.svg" width="48" height="48" alt="OCI" /><br />
@@ -58,14 +56,14 @@ Each provider root declares its Terraform and provider constraints in `terraform
         <sub><b>Sentry</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="middle" width="110" height="110">
       <a href="https://tailscale.com">
         <img src="https://cdn.simpleicons.org/tailscale/5A4099?dark=ffffff" width="48" height="48" alt="Tailscale" /><br />
         <sub><b>Tailscale</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="middle" width="110" height="110">
       <a href="https://honeycomb.io">
         <img src="https://www.vectorlogo.zone/logos/honeycombio/honeycombio-icon.svg" width="48" height="48" alt="Honeycomb" /><br />
@@ -80,7 +78,7 @@ Each provider root declares its Terraform and provider constraints in `terraform
     </td>
     <td align="center" valign="middle" width="110" height="110">
       <a href="https://launchdarkly.com">
-        <img src="https://cdn.simpleicons.org/launchdarkly/405BFF" width="48" height="48" alt="LaunchDarkly" /><br />
+        <img src="https://api.iconify.design/logos/launchdarkly-icon.svg" width="48" height="48" alt="LaunchDarkly" /><br />
         <sub><b>LaunchDarkly</b></sub>
       </a>
     </td>
