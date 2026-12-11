@@ -163,6 +163,18 @@ resource "github_organization_settings" "org" {
   secret_scanning_push_protection_enabled_for_new_repositories = try(local.org_settings.secret_scanning_push_protection_enabled_for_new_repositories, false)
 }
 
+resource "github_actions_organization_permissions" "org" {
+  enabled_repositories = local.actions_permissions.enabled_repositories
+  allowed_actions      = local.actions_permissions.allowed_actions
+  sha_pinning_required = local.actions_permissions.sha_pinning_required
+}
+
+resource "github_actions_organization_workflow_permissions" "org" {
+  organization_slug                = local.org
+  default_workflow_permissions     = local.actions_permissions.default_workflow_permissions
+  can_approve_pull_request_reviews = local.actions_permissions.can_approve_pull_request_reviews
+}
+
 resource "github_membership" "members" {
   for_each = local.members
 
