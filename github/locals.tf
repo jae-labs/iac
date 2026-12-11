@@ -11,10 +11,15 @@ locals {
     email                                                        = null
     description                                                  = "Just Another Engineer. A home for pet projects, experiments, and OSS projects."
     location                                                     = "Ireland"
+    has_organization_projects                                    = true
+    has_repository_projects                                      = true
     members_can_create_repositories                              = false
     members_can_create_public_repositories                       = false
     members_can_create_private_repositories                      = false
+    members_can_create_pages                                     = true
+    members_can_create_public_pages                              = true
     members_can_create_private_pages                             = false
+    members_can_fork_private_repositories                        = false
     default_repository_permission                                = "none"
     web_commit_signoff_required                                  = false
     dependabot_alerts_enabled_for_new_repositories               = true
