@@ -9,7 +9,7 @@ permissions: {}
 
 jobs:
   plan:
-    uses: jae-labs/.github/.github/workflows/repo-terraform-plan.yml@main
+    uses: jae-labs/.github/.github/workflows/repo-terraform-plan.yml@codex/diagnose-terraform-plan
     permissions:
       contents: read
     secrets:
