@@ -6,6 +6,7 @@ provider "registry.terraform.io/dopplerhq/doppler" {
   constraints = "~> 1.13"
   hashes = [
     "h1:hfcMYPjQLaoNJrBsuWwbIQZNApg56nOlPg9J2JZRA0Y=",
+    "h1:rXK5i5bpIdai0tjZY8nKCbUSiKtHEm3cEy0S4nVgn1U=",
     "zh:10f0bb090eba0ef8bfbe9a3ff6981e11169c49a7e8cdb2cd9fd0a1adad2bcb0f",
     "zh:200349c4713d2485adc23ab54c34238c1628aec9ce04399044de949ba0d7384f",
     "zh:3708a0d679ed201ecbc1b1252728670c7479df8273393f5799c4483fb2993c31",
