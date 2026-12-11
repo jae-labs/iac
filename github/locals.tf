@@ -260,15 +260,7 @@ locals {
       delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "Transform notes into flashcards with local AI. Study offline, stay private, learn smarter—for free!"
-      environments = {
-        "development" = {}
-        "production" = {
-          deployment_branch_policy = {
-            protected_branches     = true
-            custom_branch_policies = false
-          }
-        }
-      }
+      environments = {}
       has_discussions      = false
       has_issues           = true
       has_projects         = false
