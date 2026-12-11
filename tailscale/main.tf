@@ -30,7 +30,7 @@ resource "tailscale_tailnet_settings" "main" {
   devices_key_duration_days = local.tailnet_settings.devices_key_duration_days
   users_approval_on         = local.tailnet_settings.users_approval_on
   network_flow_logging_on   = local.tailnet_settings.network_flow_logging_on
-  regional_routing_on       = local.tailnet_settings.regional_routing_on
+  route_selection           = local.tailnet_settings.route_selection
   https_enabled             = local.tailnet_settings.https_enabled
 }
 
