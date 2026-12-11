@@ -2,7 +2,7 @@
 
 ## Overview
 
-Infrastructure-as-Code repository for `jae-labs`, organized into flat, independent Terraform provider roots (`cloudflare/`, `doppler/`, `github/`, `honeycomb/`, `oci/`, `sentry/`, `tailscale/`). Each provider root has isolated remote state in a Pulumi Cloud backend with its own stack, and merges to `main` trigger path-filtered applies for only the affected provider root.
+Infrastructure-as-Code repository for `jae-labs`, organized into flat, independent Terraform provider roots (`cloudflare/`, `doppler/`, `github/`, `honeycomb/`, `oci/`, `sentry/`, `supabase/`, `tailscale/`). Each provider root has isolated remote state in a Pulumi Cloud backend with its own stack, and merges to `main` trigger path-filtered applies for only the affected provider root.
 
 ## Commands
 
