@@ -14,7 +14,7 @@ concurrency:
 jobs:
   shared-ci:
     name: Organization CI
-    uses: jae-labs/.github/.github/workflows/reusable-ci-terraform.yml@codex/codeql-empty-python
+    uses: jae-labs/.github/.github/workflows/reusable-ci-terraform.yml@main
     permissions:
       contents: read
       pull-requests: read
