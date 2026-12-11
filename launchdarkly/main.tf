@@ -4,11 +4,6 @@
 # Purpose:
 #   Manage LaunchDarkly projects and their environments defined in locals.tf.
 # ============================================================================
-import {
-  to = launchdarkly_project.projects["default"]
-  id = "default"
-}
-
 resource "launchdarkly_project" "projects" {
   for_each = local.projects
 
