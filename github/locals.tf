@@ -25,6 +25,14 @@ locals {
     secret_scanning_push_protection_enabled_for_new_repositories = false
   }
 
+  actions_permissions = {
+    enabled_repositories             = "all"
+    allowed_actions                  = "all"
+    sha_pinning_required             = true
+    default_workflow_permissions     = "read"
+    can_approve_pull_request_reviews = false
+  }
+
   members = {
     "luiz1361" = { role = "admin", full_name = "Luiz F. C. Martins" }
   }
