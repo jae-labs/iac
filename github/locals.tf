@@ -260,16 +260,16 @@ locals {
       delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "Transform notes into flashcards with local AI. Study offline, stay private, learn smarter—for free!"
-      environments = {}
-      has_discussions      = false
-      has_issues           = true
-      has_projects         = false
-      has_wiki             = false
-      homepage_url         = null
-      is_template          = false
-      merge_commit_message = "PR_TITLE"
-      merge_commit_title   = "MERGE_MESSAGE"
-      pages                = null
+      environments                = {}
+      has_discussions             = false
+      has_issues                  = true
+      has_projects                = false
+      has_wiki                    = false
+      homepage_url                = null
+      is_template                 = false
+      merge_commit_message        = "PR_TITLE"
+      merge_commit_title          = "MERGE_MESSAGE"
+      pages                       = null
       security_and_analysis = {
         secret_scanning                 = { status = "enabled" }
         secret_scanning_push_protection = { status = "enabled" }
