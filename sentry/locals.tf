@@ -85,17 +85,5 @@ locals {
       downtime_threshold = 3
       enabled            = true
     }
-    "jobpulse" = {
-      project            = "jobpulse"
-      name               = "Uptime Monitoring for https://jobpulse.justanother.engineer"
-      environment        = "production"
-      url                = "https://jobpulse.justanother.engineer"
-      method             = "GET"
-      interval_seconds   = 60
-      timeout_ms         = 10000
-      recovery_threshold = 1
-      downtime_threshold = 3
-      enabled            = true
-    }
   }
 }

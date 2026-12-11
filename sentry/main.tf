@@ -28,22 +28,12 @@ resource "sentry_project" "projects" {
   digests_max_delay      = try(each.value.digests_max_delay, 1800)
 }
 
-import {
-  to = sentry_key.keys["jobpulse:default"]
-  id = "jae-ij/jobpulse/9486ce21bcd546a289bd1fde16c21ca5"
-}
-
 resource "sentry_key" "keys" {
   for_each = local.keys
 
   organization = sentry_organization.org.slug
   project      = sentry_project.projects[each.value.project].slug
   name         = each.value.name
-}
-
-import {
-  to = sentry_uptime_monitor.monitors["pages"]
-  id = "jae-ij/2710027"
 }
 
 resource "sentry_uptime_monitor" "monitors" {
