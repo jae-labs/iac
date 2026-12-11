@@ -10,6 +10,7 @@
   <a href="https://github.com/jae-labs/terraform/actions/workflows/tailscale-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/tailscale-provider.yml/badge.svg?branch=main" alt="Tailscale Provider"></a>
   <a href="https://github.com/jae-labs/terraform/actions/workflows/honeycomb-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/honeycomb-provider.yml/badge.svg?branch=main" alt="Honeycomb Provider"></a>
   <a href="https://github.com/jae-labs/terraform/actions/workflows/supabase-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/supabase-provider.yml/badge.svg?branch=main" alt="Supabase Provider"></a>
+  <a href="https://github.com/jae-labs/terraform/actions/workflows/launchdarkly-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/launchdarkly-provider.yml/badge.svg?branch=main" alt="LaunchDarkly Provider"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/jae-labs/terraform" alt="License"></a>
   <a href="https://github.com/jae-labs/terraform/issues"><img src="https://img.shields.io/github/issues/jae-labs/terraform" alt="GitHub issues"></a>
   <a href="https://github.com/jae-labs/terraform/stargazers"><img src="https://img.shields.io/github/stars/jae-labs/terraform" alt="GitHub stars"></a>
@@ -18,7 +19,7 @@
   <a href="https://buymeacoffee.com/luiz1361"><img src="https://img.shields.io/badge/Buy%20Me%20A%20Coffee-donate-orange.svg?logo=buymeacoffee" alt="Buy Me A Coffee"></a>
 </p>
 
-This repository is the source of truth for all `jae-labs` infrastructure as code. It manages GitHub organization config, Cloudflare DNS and Pages, Doppler secrets infrastructure, Honeycomb datasets, OCI infrastructure, Sentry organization/project config, Supabase project settings, and Tailscale preferences/ACLs. Changes are split by provider root, validated in CI, and auto-applied on merge to `main`.
+This repository is the source of truth for all `jae-labs` infrastructure as code. It manages GitHub organization config, Cloudflare DNS and Pages, Doppler secrets infrastructure, Honeycomb datasets, LaunchDarkly projects and environments, OCI infrastructure, Sentry organization/project config, Supabase project settings, and Tailscale preferences/ACLs. Changes are split by provider root, validated in CI, and auto-applied on merge to `main`.
 
 Each provider root declares its Terraform and provider constraints in `terraform.tf` (for example,
 [`github/terraform.tf`](github/terraform.tf)). Resolved provider versions are in that root’s `.terraform.lock.hcl`.
@@ -78,6 +79,12 @@ Each provider root declares its Terraform and provider constraints in `terraform
       </a>
     </td>
     <td align="center" valign="middle" width="110" height="110">
+      <a href="https://launchdarkly.com">
+        <img src="https://cdn.simpleicons.org/launchdarkly/405BFF" width="48" height="48" alt="LaunchDarkly" /><br />
+        <sub><b>LaunchDarkly</b></sub>
+      </a>
+    </td>
+    <td align="center" valign="middle" width="110" height="110">
       <a href="https://www.pulumi.com/">
         <img src="https://cdn.simpleicons.org/pulumi/8A3391" width="48" height="48" alt="Pulumi" /><br />
         <sub><b>Pulumi</b></sub>
@@ -99,11 +106,12 @@ Each provider root declares its Terraform and provider constraints in `terraform
 | `tailscale/` | Tailscale MagicDNS, nameservers, search paths, global preferences, and ACL policies |
 | `honeycomb/` | Honeycomb datasets, derived columns, queries, annotations, and boards |
 | `supabase/` | Supabase project settings (API, Auth, Database, Network, Pooler, Storage) |
+| `launchdarkly/` | LaunchDarkly projects and environments |
 
 ## How it works
 
 - Each provider root has isolated Terraform state in a Pulumi Cloud stack.
-- All domains (`github/`, `cloudflare/`, `doppler/`, `honeycomb/`, `oci/`, `sentry/`, `supabase/`, and `tailscale/`) are flat and self-contained Terraform roots.
+- All domains (`github/`, `cloudflare/`, `doppler/`, `honeycomb/`, `launchdarkly/`, `oci/`, `sentry/`, `supabase/`, and `tailscale/`) are flat and self-contained Terraform roots.
 - GitHub Actions runs format, lint, and validation checks on pull requests.
 - Merges to `main` trigger path-filtered applies for only the affected provider root.
 
@@ -123,6 +131,7 @@ Each provider root declares its Terraform and provider constraints in `terraform
   - Tailscale: `TAILSCALE_API_KEY`
   - Honeycomb: `HONEYCOMB_API_KEY`
   - Supabase: `SUPABASE_ACCESS_TOKEN`
+  - LaunchDarkly: `LAUNCHDARKLY_ACCESS_TOKEN`
 - OCI stack inputs: `TF_VAR_compartment_id`, `TF_VAR_availability_domain`, `TF_VAR_ssh_authorized_keys`, `TF_VAR_ssh_ingress_cidr`
 
 Install local Git hooks:
@@ -140,14 +149,14 @@ doppler run -- terraform plan
 doppler run -- terraform apply
 ```
 
-Swap `github` for `cloudflare`, `doppler`, `honeycomb`, `oci`, `sentry`, `supabase`, or `tailscale` as needed.
+Swap `github` for `cloudflare`, `doppler`, `honeycomb`, `launchdarkly`, `oci`, `sentry`, `supabase`, or `tailscale` as needed.
 
 ## Validation
 
 ```bash
 terraform fmt -check -recursive .
 tflint --recursive --config=.tflint.hcl
-for root in github cloudflare doppler honeycomb oci sentry supabase tailscale; do
+for root in github cloudflare doppler honeycomb launchdarkly oci sentry supabase tailscale; do
   (
     cd "${root}" && \
     terraform init -backend=false && \

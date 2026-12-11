@@ -157,3 +157,20 @@ updates:
       - "terraform"
     assignees:
       - "luiz1361"
+  - package-ecosystem: "terraform"
+    directory: "/launchdarkly"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    labels:
+      - "dependencies"
+      - "terraform"
+    assignees:
+      - "luiz1361"

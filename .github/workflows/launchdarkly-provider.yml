@@ -1,0 +1,21 @@
+name: LaunchDarkly provider
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "launchdarkly/**"
+
+jobs:
+  apply:
+    uses: jae-labs/.github/.github/workflows/repo-terraform-apply.yml@main
+    with:
+      module-path: launchdarkly
+      provider-token-name: LAUNCHDARKLY_ACCESS_TOKEN
+    secrets:
+      TF_TOKEN_TF_PULUMI_COM: ${{ secrets.TF_TOKEN_TF_PULUMI_COM }}
+      PROVIDER_TOKEN: ${{ secrets.PROVIDER_TOKEN }}
+      LAUNCHDARKLY_ACCESS_TOKEN: ${{ secrets.LAUNCHDARKLY_ACCESS_TOKEN }}
