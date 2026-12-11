@@ -1,0 +1,21 @@
+name: Supabase provider
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/**"
+
+jobs:
+  apply:
+    uses: jae-labs/.github/.github/workflows/repo-terraform-apply.yml@main
+    with:
+      module-path: supabase
+      provider-token-name: SUPABASE_ACCESS_TOKEN
+    secrets:
+      TF_TOKEN_TF_PULUMI_COM: ${{ secrets.TF_TOKEN_TF_PULUMI_COM }}
+      PROVIDER_TOKEN: ${{ secrets.PROVIDER_TOKEN }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

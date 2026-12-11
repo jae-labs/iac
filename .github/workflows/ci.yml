@@ -19,7 +19,7 @@ jobs:
       contents: read
       pull-requests: read
     with:
-      modules: '["github", "cloudflare", "doppler", "oci", "tailscale", "sentry", "honeycomb"]'
+      modules: '["github", "cloudflare", "doppler", "oci", "tailscale", "sentry", "honeycomb", "supabase"]'
       make-target: ci
 
   ci-gate:
