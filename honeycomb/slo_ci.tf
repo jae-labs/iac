@@ -45,7 +45,7 @@ resource "honeycombio_slo" "ci_observed" {
 }
 
 resource "honeycombio_slack_recipient" "ci_alerts" {
-  channel = "C0CKC6H6AC8"
+  channel = "C0B9Q69G6PL"
 }
 
 resource "honeycombio_burn_alert" "ci_observed" {
