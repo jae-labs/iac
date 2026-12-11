@@ -16,7 +16,6 @@ jobs:
       module-path: oci
     secrets:
       TF_TOKEN_TF_PULUMI_COM: ${{ secrets.TF_TOKEN_TF_PULUMI_COM }}
-      HONEYCOMB_API_KEY: ${{ secrets.HONEYCOMB_API_KEY }}
       OCI_PRIVATE_KEY: ${{ secrets.OCI_PRIVATE_KEY }}
       OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
       OCI_REGION: ${{ secrets.OCI_REGION }}

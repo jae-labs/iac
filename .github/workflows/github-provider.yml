@@ -17,6 +17,5 @@ jobs:
       provider-token-name: GITHUB_TOKEN
     secrets:
       TF_TOKEN_TF_PULUMI_COM: ${{ secrets.TF_TOKEN_TF_PULUMI_COM }}
-      HONEYCOMB_API_KEY: ${{ secrets.HONEYCOMB_API_KEY }}
       PROVIDER_TOKEN: ${{ secrets.PROVIDER_TOKEN }}
       GH_TOKEN: ${{ secrets.GH_TOKEN }}
