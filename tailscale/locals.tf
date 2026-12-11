@@ -19,8 +19,9 @@ locals {
     devices_key_duration_days = 180   # Key Expiry Duration: default key expiry in days for devices (1-365)
     users_approval_on         = true  # User Approval: requires administrator approval before new users can access the tailnet
     network_flow_logging_on   = false # Network Flow Logging: logs connection flows for all devices in the tailnet
-    route_selection           = "active-passive-failover" # Preserve the current connector failover behavior
     https_enabled             = false # HTTPS Certificates: provisions HTTPS certificates using Let's Encrypt for MagicDNS hostnames
+
+    route_selection = "active-passive-failover" # Preserve the current connector failover behavior
   }
 
   # Access Control List (ACL) in HuJSON format
