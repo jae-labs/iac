@@ -119,16 +119,24 @@ locals {
       delete_branch_on_merge      = true
       dependabot_security_updates = true
       description                 = "Terraform for internal use."
-      environments                = {}
-      has_discussions             = false
-      has_issues                  = true
-      has_projects                = false
-      has_wiki                    = false
-      homepage_url                = null
-      is_template                 = false
-      merge_commit_message        = "PR_TITLE"
-      merge_commit_title          = "MERGE_MESSAGE"
-      pages                       = null
+      environments = {
+        "development" = {}
+        "production" = {
+          deployment_branch_policy = {
+            protected_branches     = true
+            custom_branch_policies = false
+          }
+        }
+      }
+      has_discussions      = false
+      has_issues           = true
+      has_projects         = false
+      has_wiki             = false
+      homepage_url         = null
+      is_template          = false
+      merge_commit_message = "PR_TITLE"
+      merge_commit_title   = "MERGE_MESSAGE"
+      pages                = null
       security_and_analysis = {
         secret_scanning                 = { status = "enabled" }
         secret_scanning_push_protection = { status = "enabled" }
@@ -300,7 +308,8 @@ locals {
       dependabot_security_updates = true
       description                 = "justanother.engineer website source."
       environments = {
-        "review" = {}
+        "development" = {}
+        "review"      = {}
         "production" = {
           deployment_branch_policy = {
             protected_branches     = true
