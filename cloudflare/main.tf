@@ -145,11 +145,6 @@ resource "cloudflare_dns_record" "records" {
   priority = each.value.priority
 }
 
-import {
-  to = cloudflare_dns_record.records["justanother.engineer:tools-cname"]
-  id = "c147baaeba48af70e14bd1aaf9e32f2f/f808b16c08a86d88c4f7b34ca8bae932"
-}
-
 resource "cloudflare_account_member" "members" {
   for_each = local.members
 

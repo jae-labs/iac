@@ -1,8 +1,3 @@
-moved {
-  from = honeycombio_flexible_board.pr_analytics
-  to   = honeycombio_flexible_board.ci_reliability
-}
-
 # These panels describe emitted workflow attempts, not all expected runs.
 data "honeycombio_query_specification" "ci_workflow_outcomes" {
   calculation {
