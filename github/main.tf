@@ -149,10 +149,15 @@ resource "github_organization_settings" "org" {
   email                                                        = try(local.org_settings.email, null)
   description                                                  = try(local.org_settings.description, null)
   location                                                     = try(local.org_settings.location, null)
+  has_organization_projects                                    = try(local.org_settings.has_organization_projects, true)
+  has_repository_projects                                      = try(local.org_settings.has_repository_projects, true)
   members_can_create_repositories                              = local.org_settings.members_can_create_repositories
   members_can_create_public_repositories                       = try(local.org_settings.members_can_create_public_repositories, false)
   members_can_create_private_repositories                      = try(local.org_settings.members_can_create_private_repositories, false)
+  members_can_create_pages                                     = try(local.org_settings.members_can_create_pages, true)
+  members_can_create_public_pages                              = try(local.org_settings.members_can_create_public_pages, true)
   members_can_create_private_pages                             = try(local.org_settings.members_can_create_private_pages, false)
+  members_can_fork_private_repositories                        = try(local.org_settings.members_can_fork_private_repositories, false)
   default_repository_permission                                = local.org_settings.default_repository_permission
   web_commit_signoff_required                                  = local.org_settings.web_commit_signoff_required
   dependabot_alerts_enabled_for_new_repositories               = try(local.org_settings.dependabot_alerts_enabled_for_new_repositories, true)
@@ -384,8 +389,11 @@ resource "github_branch_protection" "repos" {
   pattern       = try(each.value.default_branch, "main")
 
   enforce_admins                  = try(each.value.branch_protection.enforce_admins, false)
+  require_signed_commits          = try(each.value.branch_protection.require_signed_commits, false)
   required_linear_history         = try(each.value.branch_protection.require_linear_history, false)
   require_conversation_resolution = try(each.value.branch_protection.require_conversation_resolution, false)
+  allows_deletions                = try(each.value.branch_protection.allows_deletions, false)
+  allows_force_pushes             = try(each.value.branch_protection.allows_force_pushes, false)
   force_push_bypassers            = try(each.value.branch_protection.force_push_bypassers, [])
 
   dynamic "required_status_checks" {
@@ -399,6 +407,8 @@ resource "github_branch_protection" "repos" {
   required_pull_request_reviews {
     required_approving_review_count = try(each.value.branch_protection.required_reviews, 1)
     dismiss_stale_reviews           = try(each.value.branch_protection.dismiss_stale_reviews, false)
+    require_code_owner_reviews      = try(each.value.branch_protection.require_code_owner_reviews, false)
+    require_last_push_approval      = try(each.value.branch_protection.require_last_push_approval, false)
   }
 }
 
