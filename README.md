@@ -2,6 +2,10 @@
 
 <p align="center">
   <a href="https://github.com/jae-labs/terraform/actions/workflows/ci.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/jae-labs/terraform" alt="License"></a>
+  <a href="https://github.com/jae-labs/terraform/issues"><img src="https://img.shields.io/github/issues/jae-labs/terraform" alt="GitHub issues"></a>
+  <a href="https://github.com/jae-labs/terraform/stargazers"><img src="https://img.shields.io/github/stars/jae-labs/terraform" alt="GitHub stars"></a>
+  <a href="https://github.com/jae-labs/terraform/network"><img src="https://img.shields.io/github/forks/jae-labs/terraform" alt="GitHub forks"></a>
   <a href="https://github.com/jae-labs/terraform/actions/workflows/github-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/github-provider.yml/badge.svg?branch=main" alt="GitHub Provider"></a>
   <a href="https://github.com/jae-labs/terraform/actions/workflows/cloudflare-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/cloudflare-provider.yml/badge.svg?branch=main" alt="Cloudflare Provider"></a>
   <a href="https://github.com/jae-labs/terraform/actions/workflows/doppler-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/doppler-provider.yml/badge.svg?branch=main" alt="Doppler Provider"></a>
@@ -11,10 +15,6 @@
   <a href="https://github.com/jae-labs/terraform/actions/workflows/honeycomb-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/honeycomb-provider.yml/badge.svg?branch=main" alt="Honeycomb Provider"></a>
   <a href="https://github.com/jae-labs/terraform/actions/workflows/supabase-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/supabase-provider.yml/badge.svg?branch=main" alt="Supabase Provider"></a>
   <a href="https://github.com/jae-labs/terraform/actions/workflows/launchdarkly-provider.yml"><img src="https://github.com/jae-labs/terraform/actions/workflows/launchdarkly-provider.yml/badge.svg?branch=main" alt="LaunchDarkly Provider"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/jae-labs/terraform" alt="License"></a>
-  <a href="https://github.com/jae-labs/terraform/issues"><img src="https://img.shields.io/github/issues/jae-labs/terraform" alt="GitHub issues"></a>
-  <a href="https://github.com/jae-labs/terraform/stargazers"><img src="https://img.shields.io/github/stars/jae-labs/terraform" alt="GitHub stars"></a>
-  <a href="https://github.com/jae-labs/terraform/network"><img src="https://img.shields.io/github/forks/jae-labs/terraform" alt="GitHub forks"></a>
   <a href="https://developer.hashicorp.com/terraform"><img src="https://img.shields.io/badge/Terraform-844FBA?logo=terraform&logoColor=white" alt="Terraform"></a>
   <a href="https://buymeacoffee.com/luiz1361"><img src="https://img.shields.io/badge/Buy%20Me%20A%20Coffee-donate-orange.svg?logo=buymeacoffee" alt="Buy Me A Coffee"></a>
 </p>
