@@ -2,20 +2,23 @@
 # Resource: supabase_settings.projects
 #
 # Purpose:
-#   Manage project-level Supabase settings (API, Auth, Storage) for each
-#   project defined in locals.tf. Secrets (such as external_google_secret)
-#   are intentionally omitted so they remain managed out-of-band.
+#   Manage project-level Supabase settings for each project defined in
+#   locals.tf. auth and storage are ignored in lifecycle until all live
+#   defaults/templates are codified (partial JSON PATCHes trigger HTTP 4xx
+#   "Client Error" from the Supabase Management API).
 # ============================================================================
-import {
-  to = supabase_settings.projects["jobpulse"]
-  id = "mlpxkpkaiwryiawkllek"
-}
-
 resource "supabase_settings" "projects" {
   for_each = local.projects
 
-  project_ref = each.value.ref
-  api         = jsonencode(each.value.api)
-  auth        = jsonencode(each.value.auth)
-  storage     = jsonencode(each.value.storage)
+  project_ref     = each.value.ref
+  api             = jsonencode(each.value.api)
+  database        = jsonencode(each.value.database)
+  network         = jsonencode(each.value.network)
+  ssl_enforcement = each.value.ssl_enforcement
+  auth            = jsonencode(each.value.auth)
+  storage         = jsonencode(each.value.storage)
+
+  lifecycle {
+    ignore_changes = [auth, storage]
+  }
 }

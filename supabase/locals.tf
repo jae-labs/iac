@@ -17,6 +17,16 @@ locals {
         max_rows             = 1000
       }
 
+      database = {
+        "cron.log_statement" = false
+      }
+
+      network = {
+        restrictions = ["0.0.0.0/0", "::/0"]
+      }
+
+      ssl_enforcement = false
+
       auth = {
         site_url                         = "https://jobpulse.justanother.engineer/"
         uri_allow_list                   = "https://b76efb75.jobpulse-au3.pages.dev/**,https://jobpulse-au3.pages.dev/**,http://localhost:5173/**,https://jobpulse.justanother.engineer/**"
