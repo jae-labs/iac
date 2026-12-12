@@ -31,14 +31,52 @@ test("media proxy preserves range requests, query, and partial response", async 
   assert.equal(await response.text(), "partial");
 });
 
-test("successful full response is streamed and revalidated", async (t) => {
-  t.mock.method(globalThis, "fetch", async () =>
-    new Response("complete", { status: 200 })
-  );
-  const response = await worker.fetch(new Request("https://media.example.test/file"));
+test("successful full download preserves binary bytes without reading ahead", async (t) => {
+  const bytes = Uint8Array.of(0x00, 0x80, 0xff, 0x0a);
+  const upstream = new Response(bytes, {
+    headers: {
+      "Content-Type": "application/octet-stream",
+      "Content-Length": String(bytes.length),
+      ETag: '"media-v1"',
+    },
+  });
+  t.mock.method(globalThis, "fetch", async () => upstream);
+
+  const response = await worker.fetch(new Request("https://media.example.test/file.bin"));
+
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("Cache-Control"), "no-cache, must-revalidate");
-  assert.equal(await response.text(), "complete");
+  assert.equal(response.headers.get("Content-Type"), "application/octet-stream");
+  assert.equal(response.headers.get("Content-Length"), String(bytes.length));
+  assert.equal(response.headers.get("ETag"), '"media-v1"');
+  assert.equal(upstream.bodyUsed, false, "return before buffering the upstream body");
+  assert.deepEqual(new Uint8Array(await response.arrayBuffer()), bytes);
+});
+
+test("HEAD preserves media metadata without downloading a body", async (t) => {
+  const upstream = t.mock.method(globalThis, "fetch", async (request) => {
+    assert.equal(request.method, "HEAD");
+    assert.equal(request.body, null);
+    return new Response(null, {
+      headers: {
+        "Content-Type": "video/mp4",
+        "Content-Length": "4096",
+        ETag: '"media-v1"',
+      },
+    });
+  });
+
+  const response = await worker.fetch(new Request("https://media.example.test/video.mp4", {
+    method: "HEAD",
+  }));
+
+  assert.equal(upstream.mock.callCount(), 1);
+  assert.equal(response.status, 200);
+  assert.equal(response.body, null);
+  assert.equal(response.headers.get("Cache-Control"), "no-cache, must-revalidate");
+  assert.equal(response.headers.get("Content-Type"), "video/mp4");
+  assert.equal(response.headers.get("Content-Length"), "4096");
+  assert.equal(response.headers.get("ETag"), '"media-v1"');
 });
 
 for (const status of [403, 404, 500, 503]) {
