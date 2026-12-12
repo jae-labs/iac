@@ -59,6 +59,8 @@ When adding a new provider root `<provider>/`, follow this checklist end to end:
 
 Follow the [JAE Labs testing guidelines](https://github.com/jae-labs/.github/blob/main/AGENTS.md#testing).
 
+- Run `node --test tests/worker.test.mjs` (Node.js 20+) for the media Worker’s isolated request, range-response, and cache policy contracts; no infrastructure credentials or deploy required.
+
 ## Engineering Principles & Org Standards
 
 Follow the shared JAE Labs [engineering principles](https://github.com/jae-labs/.github/blob/main/AGENTS.md#engineering-principles), [CI and security](https://github.com/jae-labs/.github/blob/main/AGENTS.md#ci-and-security), [dependencies and releases](https://github.com/jae-labs/.github/blob/main/AGENTS.md#dependencies-and-releases), and [pull request rules](https://github.com/jae-labs/.github/blob/main/AGENTS.md#pull-requests).
