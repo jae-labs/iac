@@ -79,6 +79,30 @@ test("HEAD preserves media metadata without downloading a body", async (t) => {
   assert.equal(response.headers.get("ETag"), '"media-v1"');
 });
 
+test("media revalidation preserves validators and a bodyless 304", async (t) => {
+  const etag = '"media-v1"';
+  const lastModified = "Tue, 08 Dec 2026 20:00:00 GMT";
+  const upstream = t.mock.method(globalThis, "fetch", async () =>
+    new Response(null, {
+      status: 304,
+      headers: { ETag: etag, "Last-Modified": lastModified },
+    })
+  );
+
+  const response = await worker.fetch(new Request("https://media.example.test/video.mp4", {
+    headers: { "If-None-Match": etag, "If-Modified-Since": lastModified },
+  }));
+
+  assert.equal(upstream.mock.callCount(), 1);
+  const [forwarded] = upstream.mock.calls[0].arguments;
+  assert.equal(forwarded.headers.get("If-None-Match"), etag);
+  assert.equal(forwarded.headers.get("If-Modified-Since"), lastModified);
+  assert.equal(response.status, 304);
+  assert.equal(response.body, null);
+  assert.equal(response.headers.get("ETag"), etag);
+  assert.equal(response.headers.get("Last-Modified"), lastModified);
+});
+
 for (const status of [403, 404, 500, 503]) {
   test(`response ${status} is not cached by the browser or edge`, async (t) => {
     const upstream = t.mock.method(globalThis, "fetch", async () =>
