@@ -20,7 +20,24 @@ jobs:
       pull-requests: read
     with:
       modules: '["github", "cloudflare", "doppler", "oci", "tailscale", "sentry", "honeycomb", "supabase", "launchdarkly"]'
-      make-target: ci
+
+  worker-tests:
+    name: Media Worker tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+
+      - name: Run offline Worker tests
+        run: make test-worker
 
   terraform-plan:
     name: Terraform plan
@@ -55,7 +72,7 @@ jobs:
   ci-gate:
     name: CI Gate
     if: ${{ always() }}
-    needs: [shared-ci, terraform-plan]
+    needs: [shared-ci, terraform-plan, worker-tests]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
@@ -66,10 +83,12 @@ jobs:
           expected: >-
             {
               "shared-ci": "success",
+              "worker-tests": "success",
               "terraform-plan": "${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository && 'success' || 'skipped' }}"
             }
           actual: >-
             {
               "shared-ci": "${{ needs.shared-ci.result }}",
+              "worker-tests": "${{ needs.worker-tests.result }}",
               "terraform-plan": "${{ needs.terraform-plan.result }}"
             }
