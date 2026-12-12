@@ -54,7 +54,3 @@ for (const status of [403, 404, 500, 503]) {
     assert.equal(options.cf.cacheTtlByStatus[status < 500 ? "400-499" : "500-599"], 0);
   });
 }
-
-test("temporary hosted gate failure probe", () => {
-  assert.fail("intentional Worker test failure for the CI gate proof");
-});

@@ -59,7 +59,7 @@ When adding a new provider root `<provider>/`, follow this checklist end to end:
 
 Follow the [JAE Labs testing guidelines](https://github.com/jae-labs/.github/blob/main/AGENTS.md#testing).
 
-- Run `node --test tests/worker.test.mjs` (Node.js 20+) for the media Worker’s isolated request, range-response, and cache policy contracts; no infrastructure credentials or deploy required.
+- Use the Node version pinned in `.nvmrc` and run `make test-worker` for the media Worker's offline download, request, and cache policy contracts. This also runs in `make ci`; no infrastructure credentials or deploy required.
 
 ## Engineering Principles & Org Standards
 
