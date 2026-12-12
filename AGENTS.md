@@ -55,6 +55,10 @@ When adding a new provider root `<provider>/`, follow this checklist end to end:
    - `cd <provider> && doppler run -- terraform plan -input=false -no-color`
    - Note: `CI Gate` only gates `ci.yml` (not `terraform-plan.yml`), so always inspect the `Terraform plan` PR check before merging.
 
+## Testing
+
+Follow the [JAE Labs testing guidelines](https://github.com/jae-labs/.github/blob/main/AGENTS.md#testing).
+
 ## Engineering Principles & Org Standards
 
 This repository follows the shared `jae-labs` engineering principles and baseline standards:
