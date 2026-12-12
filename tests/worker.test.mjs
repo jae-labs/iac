@@ -103,6 +103,53 @@ test("media revalidation preserves validators and a bodyless 304", async (t) => 
   assert.equal(response.headers.get("Last-Modified"), lastModified);
 });
 
+test("media resume forwards If-Range and preserves the replacement download", async (t) => {
+  const fullBody = Uint8Array.of(0x10, 0x20, 0x30, 0x40);
+  const upstream = t.mock.method(globalThis, "fetch", async () =>
+    new Response(fullBody, {
+      status: 200,
+      headers: {
+        ETag: '"media-v2"',
+        "Accept-Ranges": "bytes",
+        "Content-Length": String(fullBody.length),
+      },
+    })
+  );
+
+  const response = await worker.fetch(new Request("https://media.example.test/video.mp4", {
+    headers: { Range: "bytes=2-", "If-Range": '"media-v1"' },
+  }));
+
+  assert.equal(upstream.mock.callCount(), 1);
+  const [forwarded] = upstream.mock.calls[0].arguments;
+  assert.equal(forwarded.headers.get("Range"), "bytes=2-");
+  assert.equal(forwarded.headers.get("If-Range"), '"media-v1"');
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("ETag"), '"media-v2"');
+  assert.equal(response.headers.get("Accept-Ranges"), "bytes");
+  assert.equal(response.headers.get("Content-Length"), String(fullBody.length));
+  assert.equal(response.headers.get("Content-Range"), null);
+  assert.deepEqual(new Uint8Array(await response.arrayBuffer()), fullBody);
+});
+
+test("unsatisfied media range preserves the actual size for a retry", async (t) => {
+  const upstream = t.mock.method(globalThis, "fetch", async () =>
+    new Response(null, {
+      status: 416,
+      headers: { "Content-Range": "bytes */4", "Cache-Control": "public, max-age=3600" },
+    })
+  );
+
+  const response = await worker.fetch(new Request("https://media.example.test/video.mp4", {
+    headers: { Range: "bytes=20-" },
+  }));
+
+  assert.equal(upstream.mock.callCount(), 1);
+  assert.equal(response.status, 416);
+  assert.equal(response.headers.get("Content-Range"), "bytes */4");
+  assert.match(response.headers.get("Cache-Control"), /(?:^|,\s*)no-store(?:,|$)/);
+});
+
 for (const status of [403, 404, 500, 503]) {
   test(`response ${status} is not cached by the browser or edge`, async (t) => {
     const upstream = t.mock.method(globalThis, "fetch", async () =>
