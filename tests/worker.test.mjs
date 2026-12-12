@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const source = await readFile(new URL("../cloudflare/worker.js", import.meta.url), "utf8");
+const { default: worker } = await import(
+  `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`
+);
+
+test("media proxy preserves range requests, query, and partial response", async (t) => {
+  const upstream = t.mock.method(globalThis, "fetch", async () =>
+    new Response("partial", {
+      status: 206,
+      headers: { "Content-Range": "bytes 0-6/100", "Content-Type": "video/mp4" },
+    })
+  );
+  const response = await worker.fetch(new Request("https://media.example.test/v/a%20b.mp4?token=sample", {
+    headers: { Range: "bytes=0-6" },
+  }));
+  assert.equal(upstream.mock.callCount(), 1);
+  const [forwarded, options] = upstream.mock.calls[0].arguments;
+  assert.equal(new URL(forwarded.url).pathname.endsWith("/o/v/a%20b.mp4"), true);
+  assert.equal(new URL(forwarded.url).search, "?token=sample");
+  assert.equal(forwarded.headers.get("Range"), "bytes=0-6");
+  assert.equal(options.cf.cacheEverything, true);
+  assert.equal(options.cf.cacheTtlByStatus["200-299"], 3600);
+  assert.equal(response.status, 206);
+  assert.equal(response.headers.get("Content-Range"), "bytes 0-6/100");
+  assert.equal(response.headers.get("Content-Type"), "video/mp4");
+  assert.equal(response.headers.get("Cache-Control"), "no-cache, must-revalidate");
+  assert.equal(await response.text(), "partial");
+});
+
+test("successful full response is streamed and revalidated", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    new Response("complete", { status: 200 })
+  );
+  const response = await worker.fetch(new Request("https://media.example.test/file"));
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Cache-Control"), "no-cache, must-revalidate");
+  assert.equal(await response.text(), "complete");
+});
+
+for (const status of [403, 404, 500, 503]) {
+  test(`response ${status} is not cached by the browser or edge`, async (t) => {
+    const upstream = t.mock.method(globalThis, "fetch", async () =>
+      new Response("unavailable", { status, headers: { "Cache-Control": "public, max-age=3600" } })
+    );
+    const response = await worker.fetch(new Request("https://media.example.test/missing"));
+    assert.equal(response.status, status);
+    assert.equal(response.headers.get("Cache-Control"), "no-store, no-cache, must-revalidate, max-age=0");
+    assert.equal(await response.text(), "unavailable");
+    const [, options] = upstream.mock.calls[0].arguments;
+    assert.equal(options.cf.cacheTtlByStatus[status < 500 ? "400-499" : "500-599"], 0);
+  });
+}
